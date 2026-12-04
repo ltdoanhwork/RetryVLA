@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--max_jobs", type=int, default=0)
     ap.add_argument("--save_actions", action="store_true",
                     help="store every executed action per episode (actions.npz) for the offline failure-event detector")
+    ap.add_argument("--mix", default=None, help="X1 WiSE: 'ckptB:wB[,ckptC:wC]' merged-weight interpolation (retryvla.policy.wise)")
     ap.add_argument("--bot", default=None, help="Back on Track cfg as JSON (retryvla.policy.bot.BoTCfg); test-time arm")
     a = ap.parse_args()
     from retryvla.policy.pi0_wrapper import Pi0Wrapper
@@ -66,6 +67,11 @@ def main():
         for j in jobs:
             j.record, j.record_cfg = "all", {"stride": 100000, "img_until": 0}
     policy = Pi0Wrapper(a.ckpt, n_action_steps=5)
+    mix_info = {}
+    if a.mix:
+        from retryvla.policy.wise import apply_mix, parse_mix
+
+        mix_info = apply_mix(policy, parse_mix(a.mix))
     bench = None
     t0 = time.time()
     with SimPool(a.workers, 128) as pool:
@@ -109,6 +115,8 @@ def main():
     summ = {"ckpt": a.ckpt, "split": a.split, "n": len(rows), "successes": int(sum(r["success"] for r in rows)),
             "sr": float(np.mean([r["success"] for r in rows])), "by_task": {k: int(sum(v)) for k, v in by.items()},
             "wall_s": time.time() - t0}
+    if mix_info:
+        summ["mix"] = mix_info
     if a.bot:
         summ["bot"] = json.loads(a.bot)
         summ["bot_bench"] = bench

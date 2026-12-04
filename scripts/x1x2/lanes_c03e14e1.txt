@@ -1,0 +1,3 @@
+# lanes on borrowed quang shell c03e14e1 (vla-recovery-quang-1, cn41), 2026-12-04
+0 c3 lrs2gt_s8,8,data/recovery/lrs_goal_v2gt_ds
+1 runs lrsdbg_c1_s7,7,data/recovery/lrsdbg_c1_d0copy lrsdbg_c2_s7,7,data/recovery/lrsdbg_c2_v2half

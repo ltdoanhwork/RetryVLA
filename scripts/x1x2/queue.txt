@@ -1,0 +1,57 @@
+# X1 / X2 queue (PLAN 'X1 / X2', 2026-12-04). Order = priority. Format = x_job.sh args after <gpu>.
+# X1-a primary: alpha 0.5 orig_s <-> g2physns_s, s 7-9 (val + E8)
+x1 x1a_a050_s7 runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/g2physns_wm_s7/ckpt_02000:0.5 1
+x1 x1a_a050_s8 runs/goal_rsi/orig_s8/ckpt_02000 runs/goal_rsi/g2physns_wm_s8/ckpt_02000:0.5 1
+x1 x1a_a050_s9 runs/goal_rsi/orig_s9/ckpt_02000 runs/goal_rsi/g2physns_wm_s9/ckpt_02000:0.5 1
+# X2 T1 (oracle trigger, primary): P = g2physns_s, g2phys_s, orig_s re-roll, orig_{s+1}
+x2 7 T1 g2physns runs/goal_rsi/g2physns_wm_s7/ckpt_02000
+x2 7 T1 g2phys runs/goal_rsi/g2phys_wm_s7/ckpt_02000
+x2 7 T1 reroll runs/goal_rsi/orig_s7/ckpt_02000
+x2 7 T1 orignext runs/goal_rsi/orig_s8/ckpt_02000
+x2 8 T1 g2physns runs/goal_rsi/g2physns_wm_s8/ckpt_02000
+x2 8 T1 g2phys runs/goal_rsi/g2phys_wm_s8/ckpt_02000
+x2 8 T1 reroll runs/goal_rsi/orig_s8/ckpt_02000
+x2 8 T1 orignext runs/goal_rsi/orig_s9/ckpt_02000
+x2 9 T1 g2physns runs/goal_rsi/g2physns_wm_s9/ckpt_02000
+x2 9 T1 g2phys runs/goal_rsi/g2phys_wm_s9/ckpt_02000
+x2 9 T1 reroll runs/goal_rsi/orig_s9/ckpt_02000
+x2 9 T1 orignext runs/goal_rsi/orig_s10/ckpt_02000
+# X1-b primary: alpha 0.5 orig_s <-> g2phys_s, s 7-11 (val + E8)
+x1 x1b_a050_s7 runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/g2phys_wm_s7/ckpt_02000:0.5 1
+x1 x1b_a050_s8 runs/goal_rsi/orig_s8/ckpt_02000 runs/goal_rsi/g2phys_wm_s8/ckpt_02000:0.5 1
+x1 x1b_a050_s9 runs/goal_rsi/orig_s9/ckpt_02000 runs/goal_rsi/g2phys_wm_s9/ckpt_02000:0.5 1
+x1 x1b_a050_s10 runs/goal_rsi/orig_s10/ckpt_02000 runs/goal_rsi/g2phys_wm_s10/ckpt_02000:0.5 1
+x1 x1b_a050_s11 runs/goal_rsi/orig_s11/ckpt_02000 runs/goal_rsi/g2phys_wm_s11/ckpt_02000:0.5 1
+# E8 for Original s10 / s11 (paired 5-seed RSR)
+e8 runs/goal_rsi/orig_s10/ckpt_02000
+e8 runs/goal_rsi/orig_s11/ckpt_02000
+# X1-c control 'averaging only': alpha 0.5 orig_s <-> orig_{s+1}
+x1 x1c_a050_s7s8 runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/orig_s8/ckpt_02000:0.5 1
+x1 x1c_a050_s8s9 runs/goal_rsi/orig_s8/ckpt_02000 runs/goal_rsi/orig_s9/ckpt_02000:0.5 1
+x1 x1c_a050_s9s10 runs/goal_rsi/orig_s9/ckpt_02000 runs/goal_rsi/orig_s10/ckpt_02000:0.5 1
+x1 x1c_a050_s10s11 runs/goal_rsi/orig_s10/ckpt_02000 runs/goal_rsi/orig_s11/ckpt_02000:0.5 1
+x1 x1c_a050_s11s7 runs/goal_rsi/orig_s11/ckpt_02000 runs/goal_rsi/orig_s7/ckpt_02000:0.5 1
+# X2 T2 (deployable trigger: still running at step 150, secondary)
+x2 7 T2 g2physns runs/goal_rsi/g2physns_wm_s7/ckpt_02000
+x2 7 T2 g2phys runs/goal_rsi/g2phys_wm_s7/ckpt_02000
+x2 7 T2 reroll runs/goal_rsi/orig_s7/ckpt_02000
+x2 7 T2 orignext runs/goal_rsi/orig_s8/ckpt_02000
+x2 8 T2 g2physns runs/goal_rsi/g2physns_wm_s8/ckpt_02000
+x2 8 T2 g2phys runs/goal_rsi/g2phys_wm_s8/ckpt_02000
+x2 8 T2 reroll runs/goal_rsi/orig_s8/ckpt_02000
+x2 8 T2 orignext runs/goal_rsi/orig_s9/ckpt_02000
+x2 9 T2 g2physns runs/goal_rsi/g2physns_wm_s9/ckpt_02000
+x2 9 T2 g2phys runs/goal_rsi/g2phys_wm_s9/ckpt_02000
+x2 9 T2 reroll runs/goal_rsi/orig_s9/ckpt_02000
+x2 9 T2 orignext runs/goal_rsi/orig_s10/ckpt_02000
+# X1-a alpha grid (descriptive only)
+x1 x1a_a025_s7 runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/g2physns_wm_s7/ckpt_02000:0.25 1
+x1 x1a_a025_s8 runs/goal_rsi/orig_s8/ckpt_02000 runs/goal_rsi/g2physns_wm_s8/ckpt_02000:0.25 1
+x1 x1a_a025_s9 runs/goal_rsi/orig_s9/ckpt_02000 runs/goal_rsi/g2physns_wm_s9/ckpt_02000:0.25 1
+x1 x1a_a075_s7 runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/g2physns_wm_s7/ckpt_02000:0.75 1
+x1 x1a_a075_s8 runs/goal_rsi/orig_s8/ckpt_02000 runs/goal_rsi/g2physns_wm_s8/ckpt_02000:0.75 1
+x1 x1a_a075_s9 runs/goal_rsi/orig_s9/ckpt_02000 runs/goal_rsi/g2physns_wm_s9/ckpt_02000:0.75 1
+# X1-d exploratory uniform soups (val only)
+x1 x1d_soup_orig runs/goal_rsi/orig_s7/ckpt_02000 runs/goal_rsi/orig_s8/ckpt_02000:0.2,runs/goal_rsi/orig_s9/ckpt_02000:0.2,runs/goal_rsi/orig_s10/ckpt_02000:0.2,runs/goal_rsi/orig_s11/ckpt_02000:0.2 0
+x1 x1d_soup_g2phys runs/goal_rsi/g2phys_wm_s7/ckpt_02000 runs/goal_rsi/g2phys_wm_s8/ckpt_02000:0.2,runs/goal_rsi/g2phys_wm_s9/ckpt_02000:0.2,runs/goal_rsi/g2phys_wm_s10/ckpt_02000:0.2,runs/goal_rsi/g2phys_wm_s11/ckpt_02000:0.2 0
+x1 x1d_soup_g2physns runs/goal_rsi/g2physns_wm_s7/ckpt_02000 runs/goal_rsi/g2physns_wm_s8/ckpt_02000:0.333333,runs/goal_rsi/g2physns_wm_s9/ckpt_02000:0.333333 0

@@ -35,12 +35,15 @@ def main():
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--cont", type=int, default=300)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--out", default=None, help="output dir (default <ckpt>/eval_entries_<tag>)")
+    ap.add_argument("--mix", default=None, help="X1 WiSE: 'ckptB:wB[,...]' (retryvla.policy.wise)")
+    ap.add_argument("--max_jobs", type=int, default=0)
     a = ap.parse_args()
     from libero.libero import get_libero_path
 
     from retryvla.policy.pi0_wrapper import Pi0Wrapper
 
-    out = Path(a.ckpt) / f"eval_entries_{a.tag}"
+    out = Path(a.out) if a.out else Path(a.ckpt) / f"eval_entries_{a.tag}"
     if (out / "summary.json").exists():
         print("exists", out)
         return
@@ -65,7 +68,14 @@ def main():
                             policy_seed=zlib.crc32(f"{e['entry_id']}|{k}|eval".encode()) % (2**31 - 1),
                             meta={"entry_id": e["entry_id"], "task": e["task"], "rule": e.get("rule", "fixed"),
                                   "trial": k, "t": e["t"]}))
+    if a.max_jobs:
+        jobs = jobs[: a.max_jobs]
     policy = Pi0Wrapper(a.ckpt, n_action_steps=5)
+    mix_info = {}
+    if a.mix:
+        from retryvla.policy.wise import apply_mix, parse_mix
+
+        mix_info = apply_mix(policy, parse_mix(a.mix))
     t0 = time.time()
     with SimPool(a.workers, 128) as pool:
         res = run_jobs(pool, policy, jobs, desc=f"entries_{a.tag}")
@@ -79,6 +89,8 @@ def main():
             "successes": int(sum(r["success"] for r in rows)),
             "by_task": {k: float(np.mean(v)) for k, v in by_task.items()},
             "by_rule": {k: float(np.mean(v)) for k, v in by_rule.items()}, "wall_s": time.time() - t0}
+    if mix_info:
+        summ["mix"] = mix_info
     for k in range(12):
         try:
             with open(out / "episodes.jsonl", "w") as f:

@@ -1869,3 +1869,31 @@ Reading:
 - Mechanism evidence: M0 FM loss on v2 windows 8.7x D0 overall, 33x on the gripper dim; LRS policies chatter the
   gripper at val (12-14 flips / episode vs 2.6-3.2 Original); v2-GT (sim-verified windows) 77 = Original range.
 - Controls C1 (D0 in LRS format), C2 (0.5 %), C3 (v2 frames + M0 actions): pending compute (shell 42c2100b queued).
+
+## Run log 2026-12-04: LRS-G debug controls + X1 / X2 launch (no results yet)
+Compute:
+- Own 4-GPU shell `6e570049` (`vla_RetryVLA_DoanhLT_4g`, user-approved, config `scripts/shells/retryvla_shell_4gpu.yaml`
+  = RetryVLA shell c3e961b0's config with slots 4, no fixed entrypoint): QUEUED 15:23, placed on cn12 at 15:33 UTC and
+  killed at once by the workspace slot limiter (33 allocated incl. it > limit 29). No own shell is possible until the
+  workspace total drops to <= 25.
+- Fallback (SECONDARY rule, quang shells): `c03e14e1` (`vla-recovery-quang-1`, cn41, 2x A100), both GPUs 0 MiB / 0 %
+  at two probes, no tmux, load 8-12 / 32; envcheck GPU0 / GPU1 OK (sim 50 steps 0.98 / 0.97 s). The other RetryVLA /
+  quang shells were busy (c3e961b0 / ea577275 / 6b171264: 1 GPU at 97-99 %; 99144e56 / a795f203: 65-77 GB at 100 %).
+- Asset incident: the shared HF hub cache had lost `lerobot/pi0_base`, the paligemma tokenizer and the LIBERO-Goal
+  hdf5 (init states for val / E8 / X2). Fix: pi0_base = hard link of `cross_emb/MOTIFPlusPlus/assets/pretrained/pi0_base/
+  model.safetensors` (sha256 8229fd9a... = HF LFS oid; 0 extra quota), tokenizer + config json re-fetched, libero_goal/*
+  re-downloaded (6.4 GB, slow; X lanes wait until all 10 files exist). A first launch at 15:48 failed on these and was
+  cleaned up (no outputs kept).
+
+| lane (tmux on c03e14e1) | GPU | queue | log | ETA (UTC) |
+|---|---|---|---|---|
+| `rv_x4_g0` | 0 | M0 preds on v2 -> C3 dataset -> **C3 `lrsdbg_c3_s7`** -> **`lrs2gt_s8`** -> X1 / X2 queue | `runs/_logs/rv_x4_g0_3a098ec94eef_20261204-161509.log` | C3 ~19:30, lrs2gt_s8 ~22:15 |
+| `rv_x4_g1` | 1 | **C1 `lrsdbg_c1_s7`** -> **C2 `lrsdbg_c2_s7`** -> X1 / X2 queue | `runs/_logs/rv_x4_g1_3a098ec94eef_20261204-161511.log` | C1 ~18:50, C2 ~21:35 |
+| X1 / X2 (both lanes, shared queue `scripts/x1x2/queue.txt`, 48 jobs, order = priority) | 0-1 | X1-a a0.5 -> X2 T1 -> X1-b -> E8 orig s10/11 -> X1-c -> X2 T2 -> X1-a grid -> X1-d | `runs/goal_rsi/x1/<name>/`, `runs/goal_rsi/x2/s<seed>_<T>_<P>/` | ~11.5 GPU-h -> ~04:00 Dec 5 |
+
+- LRS runs: `scripts/lrs/dbg_run.sh` (their recipe: M0 + 2k, bs 48, masked, seed as named; val + events), outputs
+  `runs/goal_rsi/<name>/ckpt_02000/eval_val/`. Pre-registration: NOTES "LRS-G debug 2026-11-27".
+- X1 / X2 intake: PLAN "X1 (WiSE-FT / soup) + X2 (oracle-gated switch)" (2026-12-04, before any result).
+- Watcher: local tmux `rv_x4_watch` (`scripts/x1x2/watch_lanes.sh ... borrow`): 10-min polls, relaunch a vanished
+  lane (resumable), owner back-off (kills only rv_x4_*), log `runs/_logs/rv_x4_watch_*.log`. No auto-analysis yet.
+- X1 / X2 skipped from the doc (budget): FM-loss-along-alpha diagnostic, E8 for X1-d.

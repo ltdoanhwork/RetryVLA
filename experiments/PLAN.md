@@ -1374,3 +1374,25 @@ Deviations (D) and clarifications (C):
   WMv1_objdyn), picks replayed like E1; report C^pi gap, true C^pi of picks, and ObjDyn's own gap
   (C_sym(ObjDyn) - C_sym(TRUE end sym)) vs the WMv1 reference. ObjDyn is retrained once with the same script to save
   its weights (first-run table kept as runs/_analysis/e2/e2_run1.md).
+
+## X1 (WiSE-FT / soup) + X2 (oracle-gated switch) on LIBERO-Goal (intake 2026-12-04 15:30 UTC; written BEFORE any X1 / X2 result)
+Source and rules: `docs/research/SOLUTIONS_TRAINING_2026-11-27.md` section 4 (X1 R1-R4, X2 "router đáng xây" /
+"chỉ là re-roll" / "hại"); copied unchanged here. Protocol: Goal val 100 scenes, policy seed 7, 300 steps, replan 5;
+RSR_E8 = 168 held-out M0-failure entries (`data/goal_rsi/audit_m0_s8/entries_s8.jsonl`, tag e8). Paired by SFT seed,
+scene x seed bootstrap 10k, McNemar fixed / broken. Test split untouched.
+- X1 arms: X1-a orig_s <-> g2physns_wm_s, s 7-9, alpha {0.25, 0.5, 0.75} (val + E8); X1-b alpha 0.5 orig_s <->
+  g2phys_wm_s, s 7-11 (val + E8); X1-c control alpha 0.5 orig_s <-> orig_{s+1}, (7,8) (8,9) (9,10) (10,11) (11,7)
+  (val + E8); X1-d uniform soups orig s7-11 / g2phys s7-11 / g2physns s7-9 (val only, exploratory); + E8 of orig
+  s10 / s11. Primary: X1-a alpha 0.5 (RSR), X1-b (nominal). The alpha grid is descriptive only (no alpha picked on val).
+- X1 implementation (`retryvla/policy/wise.py`, `--mix` in eval_goal / eval_goal_entries): interpolation of the
+  MERGED weights in GPU memory (load_policy merges every LoRA: W0 + B A), which equals the exact rank-concat LoRA of
+  the doc's 3.A; no merged checkpoint is written (quota). Processor stats from the base ckpt (identical across runs).
+- X2: entries = Original's own val rollouts (`orig_s/ckpt_02000/eval_val_ev`, s 7-9). T1 (primary) = first E-v1 event
+  (any type; events are scanned before success only), T2 (secondary) = still running at step 150. Triggered episodes:
+  replay Original's actions[:t] bit-exactly, then P for <= 300 - t steps, policy seed crc32(scene|T|switch) (same for
+  every P = paired). P in {g2physns_wm_s, g2phys_wm_s, orig_s re-roll (same ckpt, hashed seed), orig_{s+1}}.
+  Code `retryvla/eval/eval_goal_switch.py`. Deviation: s10 / s11 not run for X2 (g2physns has s7-9 only, as the doc).
+- Skipped vs the doc (budget, decided now): the FM-loss-along-alpha diagnostic and E8 for X1-d.
+- Compute: own 4-GPU shell `vla_RetryVLA_DoanhLT_4g` (2026-12-04); shared queue `scripts/x1x2/queue.txt` (lanes
+  `scripts/x1x2/x_lane.sh`) after the LRS-G debug controls C1 / C2 / C3 and lrs2gt_s8 (DEBUG_2026-11-27_LRS section 3),
+  one GPU each, then all four GPUs pull X1 / X2 jobs.
