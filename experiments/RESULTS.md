@@ -1887,7 +1887,7 @@ Compute:
 
 | lane (tmux on c03e14e1) | GPU | queue | log | ETA (UTC) |
 |---|---|---|---|---|
-| `rv_x4_g0` | 0 | M0 preds on v2 -> C3 dataset -> **C3 `lrsdbg_c3_s7`** -> **`lrs2gt_s8`** -> X1 / X2 queue | `runs/_logs/rv_x4_g0_3a098ec94eef_20261204-161509.log` | C3 ~19:30, lrs2gt_s8 ~22:15 |
+| `rv_x4_g0` | 0 | M0 preds on v2 -> C3 dataset -> **C3 `lrsdbg_c3_s7`** -> **`lrs2gt_s8`** -> X1 / X2 queue | `runs/_logs/rv_x4_g0_3a098ec94eef_20261204-161509.log` | C3 ~20:00, lrs2gt_s8 ~22:45 (M0-pred step is CPU / data-loading bound: >25 min at 16:40) |
 | `rv_x4_g1` | 1 | **C1 `lrsdbg_c1_s7`** -> **C2 `lrsdbg_c2_s7`** -> X1 / X2 queue | `runs/_logs/rv_x4_g1_3a098ec94eef_20261204-161511.log` | C1 ~18:50, C2 ~21:35 |
 | X1 / X2 (both lanes, shared queue `scripts/x1x2/queue.txt`, 48 jobs, order = priority) | 0-1 | X1-a a0.5 -> X2 T1 -> X1-b -> E8 orig s10/11 -> X1-c -> X2 T2 -> X1-a grid -> X1-d | `runs/goal_rsi/x1/<name>/`, `runs/goal_rsi/x2/s<seed>_<T>_<P>/` | ~11.5 GPU-h -> ~04:00 Dec 5 |
 
