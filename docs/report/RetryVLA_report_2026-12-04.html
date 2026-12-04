@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetryVLA - báo cáo tổng hợp (2026-12-04)</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6474;--line:#e3e6ec;--bg:#fafbfc;--card:#fff;--blue:#2f5fd0;--green:#1f8a5b;--red:#c0392b;--amber:#b7791f;--soft:#f2f5fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1000px);gap:36px;max-width:1320px;margin:0 auto;padding:0 24px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 0 28px;font-size:13.5px}
+nav.toc .brand{font-weight:700;font-size:15px;margin-bottom:4px}
+nav.toc .date{color:var(--mut);font-size:12px;margin-bottom:16px}
+nav.toc a{display:block;color:var(--mut);text-decoration:none;padding:4px 10px;border-left:2px solid var(--line)}
+nav.toc a:hover{color:var(--blue);border-left-color:var(--blue)}
+nav.toc a.sub{padding-left:22px;font-size:12.5px}
+main{padding:28px 0 80px;min-width:0}
+header.hero{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:10px}
+.eyebrow{font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:30px;line-height:1.2;margin:10px 0 8px}
+h2{font-size:23px;margin:46px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:17.5px;margin:26px 0 8px}
+p{margin:8px 0 12px}
+.lead{font-size:16.5px;color:#30384a}
+.meta{color:var(--mut);font-size:13px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:#eef1f6;padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0 6px;font-size:13.8px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f1f4f9;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:#eefaf3}
+tr.bad td{background:#fdf1ef}
+tr.ref td{background:#f6f7fa;color:#444}
+.cap{font-size:12.8px;color:var(--mut);margin:2px 0 16px}
+.src{font-size:12px;color:var(--mut)}
+.callout{border-left:4px solid var(--blue);background:#eef3fd;padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+.callout.ok{border-color:var(--green);background:#ecf8f1}
+.callout.warn{border-color:var(--amber);background:#fdf6e9}
+.callout.bad{border-color:var(--red);background:#fcefed}
+.callout b.t{display:block;margin-bottom:3px}
+.callout ul{margin:4px 0 2px 18px;padding:0}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;vertical-align:1px;white-space:nowrap}
+.tag.pre{background:#fdf0d5;color:#8a5a00}
+.tag.reg{background:#e2f3ea;color:#16683f}
+.tag.neg{background:#fbe3df;color:#9b2c1f}
+.tag.null{background:#e9ecf2;color:#4a5263}
+figure{margin:14px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+figure img{width:100%;height:auto;display:block;border-radius:4px}
+figure figcaption{font-size:13px;color:var(--mut);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+video{width:100%;border-radius:4px;background:#000}
+.bar{display:inline-block;height:10px;background:var(--blue);border-radius:2px;vertical-align:middle;margin-right:6px}
+.bar.g{background:var(--green)}.bar.r{background:var(--red)}.bar.gr{background:#9aa3b2}
+ol.steps li,ul.tight li{margin:3px 0}
+.tldr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 22px}
+.tldr li{margin:7px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi .v{font-size:22px;font-weight:700}
+.kpi .l{font-size:12px;color:var(--mut);line-height:1.35}
+dl.gloss dt{font-weight:700;margin-top:8px}
+dl.gloss dd{margin:2px 0 6px 0;color:#333}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}nav.toc{position:static;height:auto}.grid2,.grid3,.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <div class="brand">RetryVLA</div>
+  <div class="date">Báo cáo tổng hợp · 2026-12-04</div>
+  <a href="#tldr">1. TL;DR</a>
+  <a href="#idea">2. Vấn đề &amp; ý tưởng</a>
+  <a href="#pipeline">3. Pipeline</a>
+  <a class="sub" href="#pipe-goal">3.1 RetryVLA trên Goal</a>
+  <a class="sub" href="#pipe-lrs">3.2 LRS (2610.05151)</a>
+  <a class="sub" href="#pipe-v2">3.3 Kế hoạch v2</a>
+  <a href="#recover">4. LIBERO-Recover (SmolVLA)</a>
+  <a class="sub" href="#rec-main">4.1 Bảng chính</a>
+  <a class="sub" href="#rec-abl">4.2 6-arm ablation</a>
+  <a class="sub" href="#rec-level">4.3 Theo level, Object</a>
+  <a class="sub" href="#rec-v2r">4.4 V2R R0-R4</a>
+  <a href="#goal">5. LIBERO-Goal (π0)</a>
+  <a class="sub" href="#goal-g0">5.1 Gate tái lập G0</a>
+  <a class="sub" href="#goal-f">5.2 F0 / F1 + chẩn đoán</a>
+  <a class="sub" href="#goal-g">5.3 G2 → G4 (5 seed)</a>
+  <a class="sub" href="#goal-lrs">5.4 So với paper &amp; LRS</a>
+  <a class="sub" href="#goal-tt">5.5 Test-time arms</a>
+  <a href="#wm">6. WM over-optimism</a>
+  <a href="#neg">7. Kết quả âm &amp; bài học</a>
+  <a href="#novelty">8. Novelty &amp; định vị</a>
+  <a href="#next">9. Vấn đề mở &amp; bước tiếp</a>
+  <a href="#appendix">10. Phụ lục</a>
+  <a class="sub" href="#demos">Video demo</a>
+  <a class="sub" href="#gloss">Thuật ngữ</a>
+  <a class="sub" href="#files">File &amp; compute</a>
+</nav>
+<main>
+<header class="hero">
+  <div class="eyebrow">RetryVLA · world-model-guided recovery data for VLA · báo cáo tiến độ</div>
+  <h1>RetryVLA: biến thất bại của VLA thành dữ liệu recovery đã được kiểm chứng</h1>
+  <p class="lead">Tóm tắt toàn bộ dự án tới ngày 2026-12-04: luồng xử lý, kết quả trên LIBERO-Recover (SmolVLA) và LIBERO-Goal (π0, protocol của arXiv 2610.05151), những gì chạy được, những gì không, và bước tiếp theo.</p>
+  <p class="meta">Nguồn số liệu: <code>experiments/RESULTS.md</code> (mỗi số có ghi section). Số chưa được đăng ký trong RESULTS được đánh dấu <span class="tag pre">preliminary</span>. Commit cuối của repo trước báo cáo này: <code>5c57729</code> (2026-11-27 03:42 UTC); từ đó tới nay không có commit hay kết quả mới nào được đăng ký.</p>
+</header>
+<section id="tldr">
+<h2>1. TL;DR</h2>
+<div class="kpis">
+  <div class="kpi"><div class="v">0.118 → 0.418</div><div class="l">RSR trên LIBERO-Recover Spatial: SmolVLA gốc → RetryVLA π1 (3 seed); nominal giữ trong biên 2 pt</div></div>
+  <div class="kpi"><div class="v">+0.28</div><div class="l">π1 hơn demo-only cùng init / cùng số bước (6-arm ablation)</div></div>
+  <div class="kpi"><div class="v">+3.0</div><div class="l">LIBERO-Goal, G2-phys vs Original, 5 seed, CI [−3.8, +9.8]: <b>chưa có ý nghĩa thống kê</b></div></div>
+  <div class="kpi"><div class="v">~0.8</div><div class="l">tỉ lệ false positive của WM + critic trên các pick được search chọn (winner's curse)</div></div>
+</div>
+<div class="tldr"><ul>
+  <li><b>Vấn đề.</b> VLA học từ demo sạch nên gần như không biết tự sửa khi đã đi sai (nắm hụt, làm rơi vật, đẩy lệch). Trên LIBERO-Recover, SmolVLA gốc chỉ recover được 11.8 % failure scene.</li>
+  <li><b>Ý tưởng.</b> Từ chính failure của VLA, dùng một latent world model (WM) + critic C<sup>π</sup> để chọn nhanh vài "bridge" sửa lỗi trong số hàng trăm ứng viên, <b>kiểm chứng bằng simulator</b> (restore đúng state, chạy bridge, để chính policy chạy tiếp tới khi xong), rồi distill các trajectory đã verify vào VLA. Không cần planner lúc test.</li>
+  <li><b>Cái chạy được.</b> Trên LIBERO-Recover Spatial: RSR 0.418 ± 0.021 so với 0.136 (demo-only), nominal 0.785 (biên 0.776). Toàn bộ hiệu ứng đến từ dữ liệu <i>có action và đã verify</i>; futures không action, dữ liệu goal-latent / progress, imagination-only (RISE-style) và residual RL đều thua. Trên LIBERO-Goal, dữ liệu verify tăng recovery trên failure held-out của chính M0 (+5 đến +14 pt, CI &gt; 0 ở nhiều arm).</li>
+  <li><b>Cái chưa chạy được.</b> Trên protocol của 2610.05151 (metric = nominal success), chưa arm nào vượt Original với CI loại trừ 0. Share lớn (11-47 %) hoặc bridge-only làm tụt nominal 7-20 pt. Paper báo 78 → 88; ta chưa tái tạo được +10, kể cả khi tự cài lại pipeline LRS của họ (v1 14.3, v2 29-47).</li>
+  <li><b>Nút thắt khoa học.</b> WM bị search khai thác: càng tìm nhiều trong "giấc mơ", WM càng tự tin (C 0.08 → 0.72) mà thành công thật gần như đứng yên (0.04 → 0.11). V-JEPA 2-AC, cross-WM, geometry, critic 3D, WM-DAgger (E1) đều không xoá được khoảng cách này. Simulator verification là thứ làm dữ liệu dùng được.</li>
+  <li><b>Trạng thái.</b> Kết quả Goal G4 (5 seed) và E1 đã chạy xong ngày 2026-11-26; E1 và share sweep chưa đăng ký vào RESULTS. Các control debug LRS C1-C3 chưa chạy (shell bị terminate). Không có run nào đang chạy.</li>
+  <li><b>Bước tiếp.</b> (1) giải quyết forgetting ở phía training: X1 WiSE-FT / model soup, X2 oracle-gated switch, X3 recovery-insulated SFT; (2) phía dữ liệu: lọc theo flow-matching loss của M0 (P1), re-track bridge bằng M0 (P2), guided π0 sampling (P3); (3) đăng ký E1, chạy C1-C3; (4) chỉ dùng test split một lần khi recipe đã đóng băng.</li>
+</ul></div>
+</section>
+
+<section id="idea">
+<h2>2. Vấn đề và ý tưởng</h2>
+<p>Một Vision-Language-Action model (VLA) như SmolVLA hay π0 được huấn luyện bằng behavior cloning trên demo của người. Demo gần như không chứa trạng thái lỗi, nên khi policy tự đưa mình vào một trạng thái lạ (bát bị đẩy lệch, gripper đóng hụt), nó không có gì để bắt chước. Đây là vấn đề covariate shift kinh điển của imitation learning.</p>
+<p>RetryVLA hỏi: <b>có thể dùng chính các failure tự nhiên của VLA để sinh ra dữ liệu recovery, kiểm chứng nó, rồi dạy lại cho VLA, mà không làm hỏng kỹ năng bình thường (nominal) không?</b></p>
+<div class="grid2">
+<div class="callout"><b class="t">Phase 1 · recovery (đang làm)</b>
+<ul>
+<li>Cắt rollout thất bại tại một state lỗi (snapshot sim bit-exact).</li>
+<li>Sinh nhiều ứng viên bridge (π sample, primitive, CEM), WM tưởng tượng kết quả, critic C<sup>π</sup> chấm "policy có tự hoàn thành được từ đây không".</li>
+<li>Chỉ verify top-K trong sim: bridge + continuation của chính policy, thành công theo BDDL.</li>
+<li>Distill trajectory đã verify (bridge + continuation) cùng demo gốc.</li>
+</ul></div>
+<div class="callout ok"><b class="t">Phase 2 · prevention (v2, đang thử)</b>
+<ul>
+<li>Lùi về state trước lỗi s<sup>−</sup>, tìm action a<sup>+</sup> chứng minh được là tốt hơn action gốc a<sup>−</sup> bằng continuation trials từ cùng snapshot (cặp D_P).</li>
+<li>Action thất bại giữ làm negative (D_F), không bao giờ là target BC.</li>
+<li>Mục tiêu: policy vừa <i>recover</i> vừa <i>tránh</i> lỗi, có velocity anchoring về base để giữ nominal.</li>
+</ul></div>
+</div>
+<p>Vai trò của WM: không phải để tạo nhãn mà là <b>bộ lọc rẻ</b>. Một lần verify trong sim tốn khoảng 6-9 s, còn một ứng viên chấm bằng latent WM + critic chỉ khoảng 0.2-1.5 ms (<code>docs/research/VERIFICATION_COST.md</code>). Trong sim, WM là công cụ tiết kiệm (nhiều verified success hơn trên mỗi giờ sim); khi verify trở thành robot thật hoặc video WM thì bộ lọc mới thành bắt buộc.</p>
+<div class="callout warn"><b class="t">Hai benchmark, hai metric khác nhau</b>
+<b>LIBERO-Recover</b> đo <i>RSR</i>: policy được thả vào một failure scene cố định và phải hoàn thành task. <b>LIBERO-Goal theo protocol 2610.05151</b> đo <i>nominal success</i> từ trạng thái đầu sạch (100 val scene). Một phương pháp có thể tăng mạnh RSR mà vẫn giảm nominal; phần lớn câu chuyện trên Goal là đúng trade-off này.</div>
+</section>
+<section id="pipeline">
+<h2>3. Pipeline</h2>
+<h3 id="pipe-goal">3.1 RetryVLA trên LIBERO-Goal (bản hiện tại, G2-phys / strict-phys)</h3>
+<figure><img src="assets/figs/retryvla-goal-pipeline-v3.png" alt="RetryVLA Goal pipeline v3">
+<figcaption>Pipeline hiện tại trên protocol 2610.05151. Vẽ lại ngày 2026-12-04 từ spec v2 (<code>docs/related_work/figs/2610.05151/retryvla-goal-pipeline-v2.yaml</code>). Luồng không đổi, chỉ thẻ kết quả được cập nhật sang số 5 seed của G4. Mũi tên đỏ là hai điểm rủi ro: WM over-optimism và share recovery quá lớn làm "chìm" demo.</figcaption></figure>
+<ol class="steps">
+<li><b>Audit M0.</b> M0 = π0 3B + LoRA 4k (val 85) chạy trên 300 train scene với seed 7 / 8; mỗi seed có khoảng 56 failure.</li>
+<li><b>Tìm onset.</b> Từ rollout thất bại, branch trong sim theo lưới 20 step: tại mỗi điểm chạy K = 8 continuation của M0. t_last là điểm muộn nhất còn ≥ 2/8 thành công; cắt tại t_on = t_last + 20. Kết quả là 52 (s7) / 53 (s8) entry tại onset, lưu dạng snapshot sim bit-exact.</li>
+<li><b>Sinh ứng viên.</b> 128 sample của M0 (noise 1.0) + 8 primitive cố định + primitive ngẫu nhiên. Họ perturbation bị bỏ (gây gripper chatter), ứng viên có > 1 lần đổi gripper bị loại.</li>
+<li><b>WM + critic xếp hạng.</b> Latent WM v1 (DINOv2 token, 2 camera) tưởng tượng end state; C<sup>π</sup> ước lượng P(policy tự hoàn thành từ đó). Chọn đa dạng top-16 để verify.</li>
+<li><b>Verify trong sim.</b> Restore snapshot → chạy bridge → M0 chạy tiếp → kiểm BDDL goal. Mỗi entry giữ tối đa 4 trajectory.</li>
+<li><b>Lọc vật lý + kiểm bằng mắt.</b> Replay với geometry privileged: loại nếu xuyên vật &gt; 1 cm, rơi khỏi bàn, vật nhảy khi không có tiếp xúc, bridge jerk, &gt; 1 lần đổi gripper, hoặc "seam" (nhảy action tại chỗ nối). Bản strict chỉ giữ 18 / 132 (wm) và 28 / 115 (random). Sau đó xem MP4 full-fps.</li>
+<li><b>Distill theo recipe của paper.</b> M0 + 2k update, D0 + bank trộn đều, 3-5 seed; đánh giá nominal trên 100 val scene và RSR_E8 trên 168 failure held-out của seed 8.</li>
+</ol>
+<h3 id="pipe-lrs">3.2 Để so sánh: pipeline LRS của arXiv 2610.05151</h3>
+<figure><img src="assets/figs/lrs-2610.05151-pipeline.png" alt="LRS pipeline 2610.05151">
+<figcaption>Local Recovery Supervision (LRS): một LLM teacher viết lệnh sửa (tool calls), một LLM judge chấm handoff trên một horizon ngắn (60 + 10 action). Không có kiểm tra ground truth trong sim. Dữ liệu = khoảng 1,639 teacher window ≈ 4 % anchor.</figcaption></figure>
+<table>
+<tr><th>Khía cạnh</th><th>RetryVLA</th><th>LRS (2610.05151)</th></tr>
+<tr><td>Ai đề xuất sửa lỗi</td><td>π sample + primitive + CEM, xếp hạng bằng latent WM + C<sup>π</sup></td><td>LLM teacher (gpt-6.1-sol; bản tái lập của ta dùng Qwen3-VL-8B)</td></tr>
+<tr><td>Ai chấp nhận</td><td><b>Simulator</b>: policy tự chạy tiếp tới khi task xong</td><td>LLM judge, kiểm tra "có tiến triển sớm" trên horizon ngắn</td></tr>
+<tr><td>Dữ liệu distill</td><td>Bridge + continuation của M0, lọc vật lý</td><td>Teacher window có q ≥ 0.75, loss có trọng số q</td></tr>
+<tr><td>Đo trên cùng 168 entry (§5.4)</td><td>solved 0.589</td><td>solved 0.107 (v1), 0.060 (v2); judge precision 0.114 / 0.074</td></tr>
+</table>
+<h3 id="pipe-v2">3.3 Kế hoạch RetryVLA v2 (recovery + prevention)</h3>
+<figure><img src="assets/figs/retryvla-v2.png" alt="RetryVLA v2 plan">
+<figcaption>Kế hoạch v2 (<code>docs/plans/RETRYVLA_V2_PLAN.md</code>): Algorithm 1 sinh D_R (recovery bridge), D_P (cặp phòng ngừa a<sup>+</sup> &gt; a<sup>−</sup> tại s<sup>−</sup>) và D_F (negative). Algorithm 2 tối ưu λ<sub>N</sub>L_N + λ<sub>R</sub>L_R + λ<sub>P</sub>L_P + λ<sub>A</sub>L_A, trong đó L_A là velocity anchoring về base đóng băng. Hiện mới test được D_P ở dạng BC (P2-3 B, R3); hinge L_P và L_A chưa chạy.</figcaption></figure>
+</section>
+<section id="recover">
+<h2>4. Kết quả trên LIBERO-Recover Spatial (SmolVLA)</h2>
+<p>Protocol: 56 test failure scene × 10 trial (5 gripper đóng + 5 mở, nhiễu vị trí vật ±2 cm), 520 step, không có search lúc test. Nominal = LIBERO-Spatial 10 task × 50 init. Điều kiện nominal (đăng ký trước): không thấp hơn π1-nominal (0.796) quá 2 pt. <b>Lưu ý:</b> từ M7 trở đi split test 56 scene đã được dùng để chọn hướng đi tiếp, nên nó là <i>development set</i> (RESULTS, mục đầu).</p>
+
+<h3 id="rec-main">4.1 Bảng chính</h3>
+<table>
+<tr><th>Phương pháp</th><th class="n">seed</th><th>test RSR</th><th class="n">nominal</th><th>Biên nominal</th><th>Ghi chú</th></tr>
+<tr class="ref"><td>π0 = SmolVLA base</td><td class="n">1</td><td><span class="bar gr" style="width:24px"></span>0.118</td><td class="n">0.656</td><td>FAIL</td><td>checkpoint <code>smolvla_libero</code></td></tr>
+<tr class="ref"><td>π1-nominal (demo SFT, init chung)</td><td class="n">1</td><td><span class="bar gr" style="width:28px"></span>0.138</td><td class="n">0.796</td><td>ref</td><td></td></tr>
+<tr><td>demo-only (+6k bước, cùng init)</td><td class="n">3</td><td><span class="bar gr" style="width:27px"></span>0.136 ± 0.015</td><td class="n">0.815</td><td>pass</td><td>6-arm arm 1</td></tr>
+<tr><td>random-search recovery SFT (208)</td><td class="n">1</td><td><span class="bar gr" style="width:50px"></span>0.252</td><td class="n">0.752</td><td>FAIL</td><td>không WM</td></tr>
+<tr><td>goal-latent recovery SFT (DINO-WM style)</td><td class="n">3</td><td><span class="bar gr" style="width:37px"></span>0.187 ± 0.002</td><td class="n">0.753</td><td>FAIL</td><td>mục tiêu "giống goal"</td></tr>
+<tr><td>progress-critic recovery SFT</td><td class="n">1</td><td><span class="bar gr" style="width:35px"></span>0.177</td><td class="n">0.774</td><td>FAIL</td><td></td></tr>
+<tr><td>RISE-inspired (imagined advantage, không verify)</td><td class="n">1</td><td><span class="bar r" style="width:14px"></span>0.068-0.113</td><td class="n">0.718-0.776</td><td>FAIL / margin</td><td>thấp hơn cả π0</td></tr>
+<tr><td>residual RL (PPO bridge, cùng ngân sách sim 3.47M)</td><td class="n">1</td><td><span class="bar r" style="width:59px"></span>0.295</td><td class="n"><b>0.022</b></td><td>FAIL</td><td>phá nominal</td></tr>
+<tr class="hl"><td><b>RetryVLA π1</b> (208 WM recovery đã verify)</td><td class="n">3</td><td><span class="bar g" style="width:84px"></span><b>0.418 ± 0.021</b></td><td class="n">0.785</td><td>pass</td><td>tham chiếu</td></tr>
+<tr><td>competence SFT, n = 60 (đếm khớp)</td><td class="n">1</td><td><span class="bar g" style="width:86px"></span>0.430</td><td class="n">0.798</td><td>pass</td><td>= π1</td></tr>
+<tr><td>π1 + online best-of-8 (WM + critic mỗi lần replan)</td><td class="n">1</td><td><span class="bar" style="width:93px"></span>0.466</td><td class="n">–</td><td>–</td><td>+0.027, n.s.</td></tr>
+<tr><td>M7 base (π1 + 12k bước, chọn trên dev set)</td><td class="n">3</td><td><span class="bar" style="width:96px"></span>0.482 ± 0.019</td><td class="n">0.77-0.81</td><td>–</td><td>dev-set</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "Baseline summary (FINAL 2026-10-26)", "M9", "6-arm ablation", "B3.2", "B3.3". CI là scene (× seed) bootstrap.</p>
+<div class="callout ok"><b class="t">Đọc bảng</b><ul>
+<li>π1 − demo-only = +0.28 (CI [+0.21, +0.38]). Recovery không đến từ "train thêm" mà từ dữ liệu.</li>
+<li>Mục tiêu chấm điểm quan trọng: cùng 66 trajectory, data chọn bằng competence critic C<sup>π</sup> cho RSR 0.417, data chọn bằng goal-latent chỉ 0.187 (diff +0.230 [+0.161, +0.298], 3 seed). Critic theo progress còn thua random ở bước search.</li>
+<li>Verification là thứ làm WM có ích: học thẳng từ advantage tưởng tượng (RISE-style) còn tệ hơn không học gì (precision của nhãn tưởng tượng chỉ khoảng 0.19).</li>
+<li>Ở bước search (M5b, 256 failure, 16 verification / failure), WM diverse giải 0.547 so với random 0.363 (McNemar p = 4e-9) và đạt 0.171 hit / sim so với 0.062.</li>
+</ul></div>
+<figure style="max-width:620px"><img src="assets/figs/p3_pareto.png" alt="P3 Pareto"><figcaption>P3 Pareto recovery-nominal (seed 0). RSR tăng theo tỉ lệ recovery r (0.323 / 0.375 / 0.418 / 0.436 với r = 0.1 / 0.3 / 0.5 / 0.7); r = 0.7 vi phạm biên nominal (0.766). r = 0.5 (= π1) là điểm tốt nhất trong biên. Nguồn: RESULTS "P3".</figcaption></figure>
+
+<h3 id="rec-abl">4.2 6-arm ablation × 3 seed (cùng init, cùng số bước, 50 % nominal replay)</h3>
+<table>
+<tr><th>Arm</th><th>test RSR</th><th>Δ vs π1 [95 % CI]</th><th class="n">nominal</th><th class="n">L2 / L3</th></tr>
+<tr><td>1 demo-only</td><td>0.136 ± 0.015</td><td>−0.283 [−0.373, −0.195]</td><td class="n">0.815</td><td class="n">0.106 / 0.106</td></tr>
+<tr class="hl"><td><b>2 action-grounded (π1)</b></td><td><b>0.418 ± 0.021</b></td><td>ref</td><td class="n">0.785</td><td class="n">0.448 / 0.383</td></tr>
+<tr class="bad"><td>3 action-free, lọc bằng C<sup>π</sup></td><td>0.125 ± 0.002</td><td>−0.293 [−0.380, −0.210]</td><td class="n">0.801</td><td class="n">0.094 / 0.115</td></tr>
+<tr class="bad"><td>4 action-free, không lọc</td><td>0.120 ± 0.014</td><td>−0.299 [−0.386, −0.215]</td><td class="n">0.804</td><td class="n">0.094 / 0.108</td></tr>
+<tr><td>5 hybrid (2 + 3)</td><td>0.370 ± 0.006</td><td>−0.049 [−0.088, −0.008]</td><td class="n">0.780</td><td class="n">0.352 / 0.348</td></tr>
+<tr><td>6 Backtrack-distill</td><td>0.166 ± 0.015</td><td>−0.252 [−0.342, −0.167]</td><td class="n">0.798</td><td class="n">0.133 / 0.158</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "6-arm ablation x 3 seeds (DONE 2026-11-03)". Mọi arm đều qua biên nominal.</p>
+<div class="callout"><b class="t">Takeaway</b>Dữ liệu recovery <b>có action, đã verify</b> là toàn bộ hiệu ứng. Futures tưởng tượng không có action (RQ2) không hơn demo-only, và trộn vào còn làm mất khoảng 5 pt.</div>
+
+<h3 id="rec-level">4.3 Theo level (nhãn chính thức của LIBERO-Recovery v1.0.0) và LIBERO-Object</h3>
+<table>
+<tr><th>Model (Spatial test, 28 scene có nhãn chính thức)</th><th class="n">tất cả</th><th class="n">L1 (1)</th><th class="n">L2 (11)</th><th class="n">L3 (16)</th></tr>
+<tr><td>π0</td><td class="n">0.129</td><td class="n">0.800</td><td class="n">0.109</td><td class="n">0.100</td></tr>
+<tr><td>goal-data SFT (3 seed)</td><td class="n">0.190</td><td class="n">0.733</td><td class="n">0.182</td><td class="n">0.163</td></tr>
+<tr class="hl"><td>π1 RetryVLA (3 seed)</td><td class="n">0.425</td><td class="n">0.833</td><td class="n">0.448</td><td class="n">0.383</td></tr>
+<tr><td>M7 base (3 seed)</td><td class="n">0.476</td><td class="n">0.800</td><td class="n">0.445</td><td class="n">0.477</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "Per-level RSR, L1-L4". L1 gần như đã giải với mọi policy; L4 không có trong split của ta. Gain như nhau ở L2 (action adaptation) và L3 (object-state recovery).</p>
+<p><b>LIBERO-Object (M10, recipe đóng băng trước khi xem test, 1 seed):</b> competence SFT 0.354 vs demo-only 0.173 (+0.181 [+0.092, +0.277]); nhưng random-search SFT 0.362 ngang bằng (−0.008, p = 0.93). Trên Object, lợi ích của WM nằm ở hiệu quả search (solved 0.462 vs 0.405), chưa thấy ở chất lượng dữ liệu sau distill.</p>
+
+<h3 id="rec-v2r">4.4 V2R: các đòn bẩy v2 trên Spatial (R0-R4, 3 seed mỗi arm)</h3>
+<table>
+<tr><th>Arm</th><th>Thay đổi</th><th>RSR</th><th>Δ vs R0 [CI]</th><th class="n">nominal</th><th class="n">failure incidence</th></tr>
+<tr class="ref"><td>R0</td><td>π1 (tham chiếu)</td><td>0.418 ± 0.021</td><td>ref</td><td class="n">0.785</td><td class="n">0.086</td></tr>
+<tr><td>R1</td><td>đổi critic (CRIT-V base) khi search</td><td>0.403 ± 0.020</td><td>−0.015 [−0.068, +0.036]</td><td class="n">0.781</td><td class="n">0.082</td></tr>
+<tr><td>R2</td><td>R1 + lọc vật lý, smooth-first</td><td>0.420 ± 0.007</td><td>+0.002 [−0.039, +0.045]</td><td class="n">0.791</td><td class="n">0.072</td></tr>
+<tr><td>R3</td><td>R2 + cặp phòng ngừa D_P</td><td>0.433 ± 0.013</td><td>+0.015 [−0.033, +0.063]</td><td class="n">0.804</td><td class="n">0.075</td></tr>
+<tr><td>R4</td><td>R2 + auxiliary structured heads</td><td>0.432 ± 0.011</td><td>+0.013 [−0.033, +0.062]</td><td class="n">0.795</td><td class="n">0.071</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "V2R auto table after R4 (2026-11-25 14:13 UTC)".</p>
+<div class="callout warn"><b class="t">Takeaway V2R</b>Không đòn bẩy v2 nào tạo khác biệt có ý nghĩa trên Spatial (mọi CI chứa 0, nominal đều qua). Phát hiện phụ quan trọng: bridge tìm được bằng search có jerk 4.6 lần demo, và bộ lọc plausibility strict chỉ giữ 5 / 436 trajectory (vì vậy R2 dùng hard rejects + xếp theo độ mượt). D_P chỉ có 78 cặp từ 42 s<sup>−</sup>.</div>
+</section>
+<section id="goal">
+<h2>5. Kết quả trên LIBERO-Goal (π0, protocol của 2610.05151)</h2>
+<p>Setup giống paper: M0 = π0 + LoRA (451.5 M tham số trainable), 100 val scene (10 / task), 1 trial, ≤ 300 step, replan mỗi 5 step. Distill = M0 + 2k update, D0 + bank trộn đều. "Original" = M0 + 2k chỉ trên D0, là baseline mà mọi arm phải vượt. Δ = scene × seed bootstrap 95 %, paired theo seed. Hai metric: <b>nominal val SR</b> (metric của paper) và <b>RSR_E8</b> (168 failure held-out của M0 seed 8, metric của ta).</p>
+
+<h3 id="goal-g0">5.1 Gate tái lập G0 <span class="tag reg">PASS</span></h3>
+<table>
+<tr><th>Policy</th><th class="n">Ours (/100)</th><th class="n">Paper (/100)</th><th>Band đăng ký trước</th></tr>
+<tr><td>M0 (best checkpoint trên val = 4k)</td><td class="n">85</td><td class="n">77</td><td>[67, 87] ✓</td></tr>
+<tr><td>Original = M0 + 2k trên D0</td><td class="n">82 (s7); 79.0 trung bình 5 seed</td><td class="n">78</td><td>[68, 88] ✓</td></tr>
+<tr><td>Recovery (LLM-teacher data)</td><td class="n">–</td><td class="n">88</td><td>chỉ tham chiếu cross-paper</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "2610.05151 reverse direction: G0 reproduction gate". Split khác paper (D1); M0 bị thổi phồng do chọn checkpoint trên chính val.</p>
+
+<h3 id="goal-f">5.2 F0 / F1: kết quả âm và chẩn đoán</h3>
+<table>
+<tr><th>Arm</th><th>Recovery share</th><th>val s7 / s8 / s9</th><th class="n">mean</th><th>Δ vs Original</th><th>RSR_E8 (Δ)</th></tr>
+<tr class="ref"><td>Original</td><td>0</td><td>82 / 77 / 79</td><td class="n">79.3</td><td>–</td><td>0.147</td></tr>
+<tr class="bad"><td>F0 wm (bridge + continuation, 282 traj)</td><td>47 % anchor</td><td>65 / 76 / 63</td><td class="n">68.0</td><td>−11.3 [−23.7, +2.0]</td><td><b>0.282 (+13.5 [+6.0, +21.6])</b></td></tr>
+<tr class="bad"><td>F0 random (không WM)</td><td>47 %</td><td>67 / 67 / 69</td><td class="n">67.7</td><td>−11.7 [−21.0, −3.0]</td><td>0.278 (+13.1)</td></tr>
+<tr class="bad"><td>F1 wm (chỉ bridge, khớp share của paper)</td><td>4.3 %</td><td>58 / 69 / 50</td><td class="n">59.0</td><td>−20.3 [−33.7, −6.3]</td><td>0.205 (+5.4, 2 seed)</td></tr>
+<tr class="ref"><td>paper: Original → Recovery</td><td>4.1 %</td><td>78 → 88</td><td class="n">–</td><td>+10 (1 seed, p 0.076)</td><td>không đo</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "main comparison (FINAL 2026-11-19)", "F1: share-matched distillation", "Goal campaign stage 1b".</p>
+<figure><img src="assets/figs/funnel-goal.png" alt="Data funnel Goal"><figcaption>Data funnel trên Goal: 300 audit rollout → 168 entry → 653 verified success → 282 / 36 trajectory distill. Bank F0 chiếm 47 % anchor, gấp khoảng 10 lần share 4.1 % của paper. Nguồn: <code>docs/research/DATA_FUNNEL_AND_FORGETTING.md</code>.</figcaption></figure>
+<p><b>Chẩn đoán F1 (seed 7, 1 seed mỗi control, RESULTS "F1 diagnosis"):</b> D2 (code path mới, recipe Original) = 84 và D4 (D0 nhân đôi làm root thứ hai) = 80, nên không có bug pipeline. D3 (F1 data, path cũ) = 63, nên resume / bf16 không giải thích được F1. D5 = cùng 36 trajectory <b>có kèm continuation</b> = 80 so với bridge-only 63 (+17 pt). Kết luận: "data effect, no pipeline bug". Bridge open-loop học tách khỏi phần tiếp theo sẽ dạy policy nhả gripper giữa task trên các state trông giống nominal (137 / 308 bridge có gripper flip).</p>
+<div class="callout"><b class="t">Takeaway F0 / F1</b>Dữ liệu verify <b>có dạy recovery</b> (RSR_E8 gần gấp đôi, CI &gt; 0) nhưng <b>trả bằng nominal</b>. Bridge-only còn tệ hơn. Đòn bẩy là giữ phần recovery mà bỏ phần chi phí nominal: share nhỏ, có continuation, bridge sạch.</div>
+<figure><img src="assets/figs/forgetting_per_task.png" alt="forgetting per task"><figcaption>Forgetting theo task. Bên phải (Goal): task không có recovery data nào (đỏ) vẫn tụt, tức harm là <i>global</i> (dịch chuyển tham số dùng chung) chứ không cục bộ theo task. Nguồn: <code>DATA_FUNNEL_AND_FORGETTING.md</code>.</figcaption></figure>
+
+<h3 id="goal-g">5.3 G2 → G4: curated onset bank, lọc vật lý, share nhỏ</h3>
+<table>
+<tr><th>Arm</th><th>share</th><th>seed</th><th>val</th><th class="n">mean</th><th>Δ vs Original (paired)</th><th>RSR_E8 (Δ)</th></tr>
+<tr class="ref"><td>Original</td><td>0</td><td>7-11</td><td>82 / 77 / 79 / 76 / 81</td><td class="n">79.0</td><td>–</td><td>0.147</td></tr>
+<tr class="bad"><td>G2 wm (curated onset + cont., 36)</td><td>11 %</td><td>7-9</td><td>67 / 72 / 79</td><td class="n">72.7</td><td>−6.7 [−18.3, +4.3]</td><td>0.200 (+5.4 [+0.4, +10.3])</td></tr>
+<tr><td>P2-3 A (curated D_R, 72)</td><td>20 %</td><td>7-9</td><td>83 / 78 / 77</td><td class="n">79.3</td><td>+0.0 [−8.0, +8.0]</td><td>0.248 (+10.1 [+5.0, +15.7])</td></tr>
+<tr class="bad"><td>↳ replication G3-rep</td><td>20 %</td><td>10-12</td><td>75 / 75 / 71</td><td class="n">73.7</td><td>−3.5 [−11.5, +4.5] (s10-11)</td><td>0.226</td></tr>
+<tr><td>P2-3 B (36 D_R + 36 D_P)</td><td>18 %</td><td>7-9</td><td>75 / 71 / 80</td><td class="n">75.3</td><td>−4.0 [−12.7, +5.0]</td><td>0.248 (+10.1)</td></tr>
+<tr><td>G3-c20 (continuation cắt ở 20)</td><td>~8 %</td><td>7-9</td><td>62 / 72 / 77</td><td class="n">70.3</td><td>−9.0 [−22.0, +3.0]</td><td>0.224 (+7.7)</td></tr>
+<tr><td>G2 random (36)</td><td>11 %</td><td>7-9</td><td>80 / 76 / 80</td><td class="n">78.7</td><td>−0.7 [−9.3, +8.7]</td><td>0.218 (+7.1)</td></tr>
+<tr><td>G2_wm@18 (đếm khớp G2-phys)</td><td>~5 %</td><td>7-9</td><td>76 / 82 / 72</td><td class="n">76.7</td><td>−2.7 [−12.3, +7.7]</td><td>0.164 (+1.2)</td></tr>
+<tr><td>G2_wm@5 (anchor khớp G2-phys)</td><td>~1.5 %</td><td>7-9</td><td>86 / 85 / 74</td><td class="n">81.7</td><td>+2.3 [−7.3, +11.3]</td><td>0.217 (+6.5)</td></tr>
+<tr class="hl"><td><b>G2-physns</b> (lọc vật lý bỏ seam rule, 36)</td><td>~10 %</td><td>7-9</td><td>82 / 82 / 81</td><td class="n">81.7</td><td>+2.3 [−5.3, +11.0]</td><td><b>0.246 (+9.9 [+3.6, +17.1])</b></td></tr>
+<tr class="hl"><td><b>G2-phys</b> (18 strict survivor)</td><td>1.6 %</td><td>7-11</td><td>84 / 82 / 83 / 80 / 81</td><td class="n"><b>82.0</b></td><td><b>+3.0 [−3.8, +9.8]</b></td><td>0.183 (+3.6, s7-9)</td></tr>
+<tr class="hl"><td><b>strict-phys</b> (46 survivor, wm + random)</td><td>~3 %</td><td>7-11</td><td>80 / 87 / 84 / 78 / 81</td><td class="n"><b>82.0</b></td><td><b>+3.0 [−4.0, +10.2]</b></td><td>0.167 (+2.0, s7-9)</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "Goal G2 / G2-phys / P2-3 / FC: reading", "Goal G3 + G2 random / D5 controls: reading", "Goal G4 round 1-2", "Goal G4 rounds 3-4 + 5-seed rule test".</p>
+<figure><svg viewBox="0 0 820 338" width="100%" role="img" aria-label="Delta vs Original forest plot" style="background:#fff;border:1px solid #e3e6ec;border-radius:8px;font-family:Inter,Arial,sans-serif">
+<line x1="300.0" y1="22" x2="300.0" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="300.0" y="326" font-size="11" text-anchor="middle" fill="#5b6474">-25</text>
+<line x1="361.2" y1="22" x2="361.2" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="361.2" y="326" font-size="11" text-anchor="middle" fill="#5b6474">-20</text>
+<line x1="422.5" y1="22" x2="422.5" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="422.5" y="326" font-size="11" text-anchor="middle" fill="#5b6474">-15</text>
+<line x1="483.8" y1="22" x2="483.8" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="483.8" y="326" font-size="11" text-anchor="middle" fill="#5b6474">-10</text>
+<line x1="545.0" y1="22" x2="545.0" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="545.0" y="326" font-size="11" text-anchor="middle" fill="#5b6474">-5</text>
+<line x1="606.2" y1="22" x2="606.2" y2="310" stroke="#1d2433" stroke-width="1.4"/>
+<text x="606.2" y="326" font-size="11" text-anchor="middle" fill="#5b6474">+0</text>
+<line x1="667.5" y1="22" x2="667.5" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="667.5" y="326" font-size="11" text-anchor="middle" fill="#5b6474">+5</text>
+<line x1="728.8" y1="22" x2="728.8" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="728.8" y="326" font-size="11" text-anchor="middle" fill="#5b6474">+10</text>
+<line x1="790.0" y1="22" x2="790.0" y2="310" stroke="#e3e6ec" stroke-width="1"/>
+<text x="790.0" y="326" font-size="11" text-anchor="middle" fill="#5b6474">+15</text>
+<text x="300" y="16" font-size="12" fill="#5b6474">Δ nominal val SR vs Original (pt), 95 % CI, paired seeds</text>
+<text x="290" y="44" font-size="12.5" text-anchor="end" fill="#1d2433">F0 wm · 47 %</text>
+<line x1="315.9" y1="40" x2="630.8" y2="40" stroke="#c0392b" stroke-width="2.2"/>
+<circle cx="467.8" cy="40" r="5" fill="#c0392b"/>
+<text x="638.8" y="44" font-size="11.5" fill="#c0392b">-11.3</text>
+<text x="290" y="71" font-size="12.5" text-anchor="end" fill="#1d2433">F1 wm · 4 % bridge-only</text>
+<line x1="300.0" y1="67" x2="529.1" y2="67" stroke="#c0392b" stroke-width="2.2"/>
+<path d="M306.0,63 L300.0,67 L306.0,71" fill="none" stroke="#c0392b" stroke-width="2"/>
+<circle cx="357.6" cy="67" r="5" fill="#c0392b"/>
+<text x="537.1" y="71" font-size="11.5" fill="#c0392b">-20.3</text>
+<text x="290" y="98" font-size="12.5" text-anchor="end" fill="#1d2433">G2 wm · 11 %</text>
+<line x1="382.1" y1="94" x2="658.9" y2="94" stroke="#c0392b" stroke-width="2.2"/>
+<circle cx="524.2" cy="94" r="5" fill="#c0392b"/>
+<text x="666.9" y="98" font-size="11.5" fill="#c0392b">-6.7</text>
+<text x="290" y="125" font-size="12.5" text-anchor="end" fill="#1d2433">P2-3 A · 20 % (s7-9)</text>
+<line x1="508.2" y1="121" x2="704.2" y2="121" stroke="#5b6474" stroke-width="2.2"/>
+<circle cx="606.2" cy="121" r="5" fill="#5b6474"/>
+<text x="712.2" y="125" font-size="11.5" fill="#5b6474">+0.0</text>
+<text x="290" y="152" font-size="12.5" text-anchor="end" fill="#1d2433">P2-3 A rep (s10-11)</text>
+<line x1="465.4" y1="148" x2="661.4" y2="148" stroke="#c0392b" stroke-width="2.2"/>
+<circle cx="563.4" cy="148" r="5" fill="#c0392b"/>
+<text x="669.4" y="152" font-size="11.5" fill="#c0392b">-3.5</text>
+<text x="290" y="179" font-size="12.5" text-anchor="end" fill="#1d2433">G2_wm@5 · 1.5 %</text>
+<line x1="516.8" y1="175" x2="744.7" y2="175" stroke="#5b6474" stroke-width="2.2"/>
+<circle cx="634.4" cy="175" r="5" fill="#5b6474"/>
+<text x="752.7" y="179" font-size="11.5" fill="#5b6474">+2.3</text>
+<text x="290" y="206" font-size="12.5" text-anchor="end" fill="#1d2433">G2-physns · 10 %</text>
+<line x1="541.3" y1="202" x2="741.0" y2="202" stroke="#1f8a5b" stroke-width="2.2"/>
+<circle cx="634.4" cy="202" r="5" fill="#1f8a5b"/>
+<text x="749.0" y="206" font-size="11.5" fill="#1f8a5b">+2.3</text>
+<text x="290" y="233" font-size="12.5" text-anchor="end" fill="#1d2433">G2-phys · 1.6 % (5 seed)</text>
+<line x1="559.7" y1="229" x2="726.3" y2="229" stroke="#1f8a5b" stroke-width="2.2"/>
+<circle cx="643.0" cy="229" r="5" fill="#1f8a5b"/>
+<text x="734.3" y="233" font-size="11.5" fill="#1f8a5b">+3.0</text>
+<text x="290" y="260" font-size="12.5" text-anchor="end" fill="#1d2433">strict-phys · 3 % (5 seed)</text>
+<line x1="557.2" y1="256" x2="731.2" y2="256" stroke="#1f8a5b" stroke-width="2.2"/>
+<circle cx="643.0" cy="256" r="5" fill="#1f8a5b"/>
+<text x="739.2" y="260" font-size="11.5" fill="#1f8a5b">+3.0</text>
+<text x="290" y="287" font-size="12.5" text-anchor="end" fill="#1d2433">paper 2610.05151 (1 seed, cross-paper)</text>
+<path d="M728.8,277 L734.8,283 L728.8,289 L722.8,283 Z" fill="#2f5fd0"/>
+<text x="736.8" y="287" font-size="11.5" fill="#2f5fd0">+10.0</text>
+</svg><figcaption>Forest plot Δ vs Original trên LIBERO-Goal val (số từ các bảng RESULTS ở trên). Xanh lá = small share + lọc vật lý; đỏ = share lớn hoặc bridge-only. Chưa CI nào nằm hẳn bên phải 0. Đường của F1 bị cắt ở −25 (cận dưới thật là −33.7).</figcaption></figure>
+<div class="callout bad"><b class="t">Rule đăng ký trước của G4: KHÔNG đạt</b>"Beats Original" cần Δ ≥ +3 <i>và</i> cận dưới CI &gt; 0. G2-phys và strict-phys đều đúng +3.0 nhưng cận dưới là −3.8 / −4.0. "Matches theirs" (Δ ≥ +5) cũng không đạt. Seed 10 / 11 kéo cả hai về gần Original: trung bình 3 seed đầu (83.0 / 83.7) có phần do may mắn seed.</div>
+<div class="callout ok"><b class="t">Những gì bảo vệ được</b><ul>
+<li>Dữ liệu recovery verify bằng sim từ failure tự nhiên <b>dạy recovery thật</b>: RSR_E8 tăng +5 đến +14 pt, CI &gt; 0 ở nhiều arm (F0, G2, P2-3, G2-physns, G2 random).</li>
+<li>Ở share nhỏ và lọc vật lý chặt, nó <b>không tốn nominal</b>: +3.0 trên 5 seed, 60 scene được sửa so với 45 bị hỏng. Gain tập trung ở hai task yếu nhất (push plate 4.2 → 7.8, wine rack 4.2 → 6.8); top drawer + bowl lại giảm (7.8 → 4.0).</li>
+<li>"G2-phys gain là hiệu ứng share" ĐẠT ở 3 seed (G2-phys − G2_wm@5 = +1.3): bộ lọc không thêm gì đo được ngoài việc dùng ít data, nhưng cho kết quả ổn định hơn (82-84 mọi seed so với 74-86).</li>
+<li>Trade-off vẫn còn: arm recovery tốt nhất (G2-physns, +9.9) không phải arm nominal tốt nhất (strict-phys, +2.0 recovery).</li>
+</ul></div>
+<div class="callout warn"><b class="t"><span class="tag pre">preliminary</span> Share sweep G4 vòng 5 (seed 7, 1 seed, chưa đăng ký trong RESULTS)</b>Bank strict-phys ở 5 / 18 / 36 trajectory: val 81 / 86 / 87 (cùng seed: 46 trajectory = 80, Original s7 = 82). Lấy từ log lane <code>runs/_logs/rv_g4_g*.log</code>; PLAN chỉ cho phép báo cáo đường cong, không ra quyết định. Seed-to-seed SD của Original là 2.5, nên chênh lệch kiểu này đã từng biến mất khi thêm seed (G2_wm@5: 86 / 85 rồi 74).</div>
+
+<h3 id="goal-lrs">5.4 So với paper (88) và bản tái lập LRS của ta</h3>
+<table>
+<tr><th>Hệ thống</th><th>val</th><th>Δ vs Original</th><th>Ghi chú</th></tr>
+<tr class="ref"><td>paper: Recovery (LLM teacher, gpt-6.1-sol)</td><td>88 (1 seed)</td><td>+10 (p 0.076)</td><td>split / framework khác; chỉ cross-paper</td></tr>
+<tr class="bad"><td>LRS-G v1 (teacher servo bang-bang)</td><td>14 / 21 / 8 = 14.3</td><td>−65.0 [−75.7, −53.0]</td><td>không hợp lệ làm phép đo: 42 % target bão hoà ±1, rotation = 0</td></tr>
+<tr class="bad"><td>LRS-G v2 (servo khớp demo)</td><td>40 / 29 (s7 / s8); s9 = 47 <span class="tag pre">preliminary</span></td><td>khoảng −40</td><td>s7 / s8: REVIEW_2026-11-25_LRS §6; s9 chỉ có trong log, chưa đăng ký</td></tr>
+<tr><td>LRS-G v2-GT (chỉ window vừa được judge chấp nhận vừa thành công trong sim)</td><td>77 (s7)</td><td>trong khoảng Original / C0</td><td>RESULTS "LRS-G debug"</td></tr>
+<tr class="ref"><td>C0 control (masked path, 0 window)</td><td>77 (s7)</td><td>trong khoảng Original</td><td>path sạch</td></tr>
+<tr class="hl"><td>RetryVLA G2-phys / strict-phys</td><td>82.0 / 82.0 (5 seed)</td><td>+3.0 / +3.0</td><td>CI chứa 0</td></tr>
+</table>
+<div class="grid2">
+<div class="callout"><b class="t">LLM judge chấp nhận quá dễ</b>Trên 168 entry giống nhau: judge precision P(sim success | accept) = <b>0.114</b> [0.070, 0.179] (v1) và <b>0.074</b> [0.040, 0.130] (v2). Tức là khoảng 9 path sai cho mỗi path đúng. Entry giải được trong sim: LRS 0.107 / 0.060 so với WM search 0.589 (McNemar 2 / 83, p 2e-22). Nguồn: RESULTS "LRS-G", REVIEW_2026-11-25_LRS.</div>
+<div class="callout warn"><b class="t">Debug LRS (2026-11-27, partial)</b>Không tìm thấy bug quy ước hay plumbing: normaliser stats của mọi checkpoint Goal giống hệt từng bit; frame / scale action, dấu gripper, alignment (≤ 1 mm), camera key, chuỗi task đều nhất quán. Cơ chế: FM loss của M0 trên window v2 cao gấp 8.7 lần D0, gấp 33 lần riêng ở chiều gripper; policy LRS chatter gripper 12-14 lần / episode (Original 2.6-3.2). <b>Control C1-C3 chưa chạy</b>: shell <code>42c2100b</code> bị terminate lúc 2026-11-27 06:21 UTC mà không chạy được job nào.</div>
+</div>
+<figure><img src="assets/figs/sbs_cream_wm_vs_lrs_sheet.png" alt="WM vs LRS side by side"><figcaption>So sánh trực tiếp trên cùng entry (cream cheese): WM bridge + M0 so với LRS teacher + M0. Nguồn: <code>docs/research/figs/lrs_goal/</code>.</figcaption></figure>
+
+<h3 id="goal-tt">5.5 Test-time arms trên cùng protocol (Back on Track, ForkCast-style)</h3>
+<table>
+<tr><th>Arm</th><th class="n">val / 100</th><th>vs M0: rescued / broken</th><th>Chi phí</th></tr>
+<tr class="ref"><td>M0</td><td class="n">85</td><td>–</td><td>1×</td></tr>
+<tr><td>M0 + BoT (liveness value, recipe của họ)</td><td class="n">79</td><td>6 / 12, p 0.24</td><td>1.2×</td></tr>
+<tr class="bad"><td>M0 + BoT (C<sup>π</sup>)</td><td class="n">51</td><td>5 / 39, p 1e-7</td><td>1.7×</td></tr>
+<tr class="bad"><td>M0 + ForkCast-style (C<sup>π</sup> / progress head)</td><td class="n">62 / 32</td><td>1 / 24 · 0 / 53</td><td>1.1×</td></tr>
+</table>
+<p class="src">Nguồn: RESULTS "Main table: test-time arms on the 2610.05151 LIBERO-Goal protocol (FINAL 2026-11-24)". Với M0 đã đạt 85 %, monitor báo nhầm trên 25 % episode vốn thành công là đủ để làm kết quả âm. C<sup>π</sup> train trên end state của bridge thì không dùng được làm trigger online.</p>
+</section>
+<section id="wm">
+<h2>6. Vì sao WM quá lạc quan, và những gì đã thử</h2>
+<p>Câu hỏi: khi search chọn ra một bridge, WM "thấy" gì mà tin là sẽ thành công, trong khi sim nói thất bại? Trên 16,384 bridge đã verify (RESULTS "RQ3 follow-up"): với ứng viên <b>ngẫu nhiên</b>, WM tốt ngang sự thật đối với critic (C mơ 0.054 ≈ C thật 0.057 ≈ SR 0.062, AUC 0.83 vs 0.85). Với ứng viên <b>được search chọn</b> (wm_diverse), C mơ = 0.727 còn SR thật = 0.171. Khoảng 80-85 % gap đến từ phần ảnh WM tưởng tượng; critic trên end state thật vẫn lạc quan thêm +0.05 đến +0.11.</p>
+<div class="grid2">
+<figure><img src="assets/figs/f1_exploitation_curve.png" alt="exploitation curve"><figcaption><b>Exploitation curve.</b> Ngân sách tưởng tượng N = 8 → 512: C(mơ) của top-4 tăng 0.08 → 0.72 (WM v1) và 0.12 → 0.79 (V-JEPA 2-AC), còn SR thật chỉ 0.04 → 0.11 / 0.06 → 0.14.</figcaption></figure>
+<figure><img src="assets/figs/f2_winners_curse.png" alt="winner's curse"><figcaption><b>Winner's curse.</b> Gap C(mơ) − C(thật): ≈ 0 trên ứng viên random, +0.09 / +0.22 / +0.33 ở N = 32 / 128 / 512, và +0.46 với wm_diverse. Không cần WM tệ hơn; chỉ cần lấy max trên nhiều ước lượng có nhiễu.</figcaption></figure>
+</div>
+<figure><img src="assets/figs/f3_gallery_1.jpg" alt="FP gallery"><figcaption><b>Gallery false positive.</b> Ở cả 10 FP do lỗi WM, C(mơ) ≥ 0.999 còn C(thật) ≤ 0.002; sim cho thấy bát chưa từng được nắm. "Giấc mơ" trông gần giống thật (8/10 FP có latent thật nằm trong top-4 hàng xóm gần nhất); phần sai tập trung ở <b>camera cổ tay</b> (lỗi token 0.22-1.06 so với 0.06-0.17 ở agent view) và ở 1-3 bước WM cuối. Nguồn: <code>docs/research/WM_OPTIMISM_VISUAL.md</code>.</figcaption></figure>
+<div class="grid2">
+<figure><img src="assets/figs/f4_causes_family_event.png" alt="causes"><figcaption>Theo họ ứng viên: perturbation có lỗi WM +0.69, primitive nguyên bản chỉ +0.11. Ứng viên càng "lạ" so với dữ liệu train WM thì càng dễ bị khai thác.</figcaption></figure>
+<figure><img src="assets/figs/f6_offmanifold.png" alt="off-manifold"><figcaption>Latent mơ <b>không</b> lệch khỏi đa tạp trạng thái thật (khoảng cách tới frame thật gần nhất 0.272 vs 0.270). Đây là một kiểu adversarial example trong latent: lỗi có độ lớn bình thường nhưng nằm đúng hướng critic nhạy.</figcaption></figure>
+</div>
+<h3>Những gì đã thử để giảm over-optimism</h3>
+<table>
+<tr><th>Thử nghiệm</th><th>Ý tưởng</th><th>Kết quả</th><th>Trạng thái</th></tr>
+<tr><td>V-JEPA 2-AC (1B, DROID) làm WM thay thế</td><td>WM foundation mạnh hơn</td><td>Calibrate tốt hơn trên ứng viên nó không chọn; online wm_unc_l0 0.413 vs 0.349 (p 0.45). Search của chính nó khai thác nó y như vậy (FP ~0.83).</td><td><span class="tag null">null</span></td></tr>
+<tr><td>Cross-WM (WM v1 × V-JEPA), J = min</td><td>Đòi hai WM cùng đồng ý</td><td>solved 0.433 vs 0.367, hit / sim +17 %, FP 0.70 vs 0.82; tất cả n.s. ở n = 60. Khi cả hai cùng báo thành công, pick vẫn fail 58-74 %.</td><td><span class="tag null">n.s.</span></td></tr>
+<tr><td>RGR: geometry head + recursion</td><td>Lọc transition vô lý về hình học, sửa tiếp bằng bridge thứ hai</td><td>FP 0.826 → 0.667, precision +36 %, nhưng solved 0.386 vs 0.425 (single). Recursion tốn ngân sách.</td><td><span class="tag neg">negative</span></td></tr>
+<tr><td>CRIT-V: critic 3D tường minh / chain-of-dynamics / implicit</td><td>Critic hiểu vật lý</td><td>Không variant nào qua rule; kể cả 3D oracle (pc_true) dAUC −0.012. Hiệu ứng lớn nhất là train lại một critic độc lập.</td><td><span class="tag null">null</span></td></tr>
+<tr><td>T2Mem: test-time memory</td><td>Nhớ kết quả verify trong cùng instance</td><td>Memory theo instance không thêm gì (closed). <b>Lead:</b> recalibrator tuyến tính trên embedding của imagined end state: +19 % hit (≈ chấm bằng end state thật), chưa có held-out check.</td><td><span class="tag neg">closed</span> + lead</td></tr>
+<tr><td>E1: WM-DAgger × 3D / contact aux heads (6 arm × 3 seed, 75 instance held-out tách theo group)</td><td>Train lại WM trên chính các pick bị chọn sai</td><td>Gap trên pick của chính nó ở N = 512 là +0.41 đến +0.49 cho <i>mọi</i> arm (WM v1 +0.44). Mọi verdict đăng ký trước là NULL / OTHER; rule CLOSE = False. Chất lượng thật của pick tăng nhẹ với DAgger (C thật 0.35 → 0.43-0.45). Trên các pick do WM v1 chọn, mọi WM train lại (kể cả A0, chỉ đổi seed) có gap chỉ +0.07-0.10 so với +0.37 của WM v1: lỗi gắn với chính WM đã chọn.</td><td><span class="tag pre">preliminary</span> (<code>runs/e1/analyze.log</code>, chưa có trong RESULTS)</td></tr>
+<tr><td>E2: ObjDyn (động lực học rigid hướng object, state privileged) làm partner</td><td>Tín hiệu độc lập với hướng lỗi</td><td>Test (a) PASS, (b) FAIL (P(fail | cả hai đồng ý) 0.608 &gt; 0.50), (c) PASS (FP@top4 0.761 → 0.528, retention 0.81), (d) PASS. Theo rule: <b>không</b> đưa vào online gate.</td><td><span class="tag pre">preliminary</span> (PLAN addendum, <code>runs/_analysis/e2/</code>)</td></tr>
+</table>
+<div class="callout"><b class="t">Takeaway</b>Một WM tốt hơn trung bình là không đủ: trên ứng viên ngẫu nhiên lỗi vốn đã ≈ 0; vấn đề là phần đuôi bị search chọn. Một WM <i>độc lập</i> (không tham gia chọn) đánh giá được pick của WM khác tốt hơn nhiều (E1: +0.07 vs +0.37), nhưng ngay khi nó tự search thì lại bị khai thác. Thứ còn lại là: verify nhiều pick hơn / shrinkage theo N, phạt ứng viên rung / đổi gripper nhiều, và giữ verification bằng sim.</div>
+</section>
+<section id="neg">
+<h2>7. Kết quả âm và bài học</h2>
+<table>
+<tr><th>Hướng</th><th>Kết quả</th><th>Bài học</th></tr>
+<tr><td>Action-free imagined futures (RQ2, arm 3 / 4)</td><td>0.125 / 0.120 RSR, bằng demo-only; trộn vào π1 còn mất ~5 pt</td><td>Recovery phải được dạy bằng action đã kiểm chứng, không phải bằng "tương lai tưởng tượng".</td></tr>
+<tr><td>Imagination-only (RISE-inspired)</td><td>0.068-0.113, thấp hơn cả π0</td><td>Khoảng 4 / 5 nhãn dương tưởng tượng là sai và đẩy policy ra khỏi manifold.</td></tr>
+<tr><td>Residual RL (PPO bridge)</td><td>RSR 0.295 nhưng nominal 0.022</td><td>Controller kích hoạt ở mọi đầu episode; cần detector / gate.</td></tr>
+<tr><td>RGR (geometry + recursion)</td><td>solved 0.386 vs 0.425</td><td>Geometry lọc FP tốt nhưng không tăng số instance giải được; recursion tốn ngân sách sim.</td></tr>
+<tr><td>ACR-N (probing nguyên nhân lỗi)</td><td>oracle cause −2.7 pt; probe không thêm giá trị so với frame lỗi; re-grasp theo pose quan sát được +6.8 (p 0.33)</td><td>Taxonomy nguyên nhân vật lý có decision value ≈ 0; nút thắt là localisation và continuation của policy.</td></tr>
+<tr><td>Bridge-only distillation (F1, D3)</td><td>−20.3 nominal (Goal)</td><td>Bridge open-loop tách khỏi continuation dạy nhả gripper / đi vòng; continuation khôi phục ngữ cảnh closed-loop (D5 +17 pt).</td></tr>
+<tr><td>Share lớn (F0 47 %, G2 11 %, P2-3 20 %)</td><td>−11 / −7 / 0 rồi −3.5 khi replicate</td><td>Harm là global, và tỉ lệ thuận với độ "khó học" của data (FM loss của M0) hơn là với share (xem bên dưới).</td></tr>
+<tr><td>Cặp phòng ngừa D_P dạng BC (P2-3 B, R3)</td><td>Không giảm failure incidence; −4 nominal so với cùng số recovery trajectory</td><td>Claim "học để tránh lỗi" chưa đứng; hinge L_P chưa test.</td></tr>
+<tr><td>Test-time steering trên Goal (BoT, ForkCast-style)</td><td>79 / 51 / 62 / 32 vs M0 85</td><td>Base mạnh (85 %) + false alarm 25 % là đủ để kết quả âm.</td></tr>
+</table>
+<div class="callout ok"><b class="t">Bài học dữ liệu quan trọng nhất (SOLUTIONS_DATA_2026-11-27, phân tích offline, 0 sim mới)</b>Per-anchor flow-matching loss của M0: demo D0 0.132; bridge bank cũ 2.57 (19.5×); bridge onset G2 1.21 (9.2×); LRS v2 1.35 (10×); continuation của M0 0.62-0.69 (~5×); survivor của phys filter 0.43 (3.2×). Trên 18 arm Goal, <b>mean recovery loss tương quan với Δ nominal ρ = −0.92</b>, còn anchor share một mình chỉ ρ = −0.05. Nói cách khác, phys filter đang ngầm làm một FM-loss filter: dữ liệu "gần" M0 thì ít hại.</div>
+<div class="callout"><b class="t">Bài học vận hành</b><ul class="tight">
+<li>Mọi so sánh phải paired và đăng ký trước. Hai kết quả "đẹp" ở 2 seed đã biến mất ở seed thứ 3 (G2_wm@5, P2-3 A).</li>
+<li>Regression to the mean: instance được chọn vì "baseline giải 0" sẽ tự giải được ~16 % khi chạy lại với seed mới; chỉ dùng comparator với seed mới.</li>
+<li>Luôn xem data bằng mắt (MP4 full-fps), không chỉ nhìn số: bridge của search có jerk 4.6× demo; window LRS có 13 lần đổi gripper khi đang lơ lửng.</li>
+<li>Chuỗi job cần marker DONE + watchdog. Đã mất ~8 h × 4 GPU một đêm vì chain không được khởi động, và ~4 h vì zombie claim.</li>
+</ul></div>
+<div class="grid2">
+<figure><img src="assets/figs/keep_ep6.png" alt="kept bridge"><figcaption>Bridge được giữ sau phys filter (contact sheet + dải action).</figcaption></figure>
+<figure><img src="assets/figs/rej_seam_ep35.png" alt="rejected seam"><figcaption>Bridge bị loại vì "seam" (nhảy action tại chỗ nối bridge → M0).</figcaption></figure>
+</div>
+</section>
+
+<section id="novelty">
+<h2>8. Novelty và định vị (trung thực)</h2>
+<p>Audit overlap (<code>docs/related_work/WM_RECOVERY_OVERLAP.md</code>, 2026-11-16, cập nhật 11-23) kết luận: <b>vòng lặp lõi không còn là của riêng ta.</b></p>
+<table>
+<tr><th>Công trình</th><th>Làm gì</th><th>Trùng với RetryVLA</th><th>Khác biệt còn lại</th></tr>
+<tr><td>Back on Track <a href="https://arxiv.org/abs/2610.19579">2610.19579</a></td><td>Khi frozen policy đi lệch, plan corrective action trong latent WM theo liveness value của chính policy, rồi trả quyền điều khiển</td><td>WM + value theo policy để tìm recovery</td><td>Test-time, không verify, không distill. Trên Goal protocol, bản tái lập của ta: 79 vs M0 85</td></tr>
+<tr><td>SAILOR <a href="https://arxiv.org/abs/2506.05294">2506.05294</a></td><td>Search trong latent WM theo reward + critic ensemble có phạt uncertainty, sửa lỗi của base policy, distill vào policy</td><td>Search + distill, khai thác WM</td><td>Không có sim ground-truth verification theo continuation của chính policy; không đo optimism dưới search</td></tr>
+<tr><td>LRS <a href="https://arxiv.org/abs/2610.05151">2610.05151</a></td><td>LLM teacher sửa lỗi, frozen student phải tiếp quản, distill 4 % window</td><td>Acceptance "student tự chạy tiếp từ endpoint", failure → bridge offline</td><td>Acceptance bằng LLM judge (precision 0.07-0.11 khi đo bằng sim); không WM / critic</td></tr>
+<tr><td>Kintsugi-VLA <a href="https://arxiv.org/abs/2609.31048">2609.31048</a></td><td>Sim restore + branch, recoverability Monte-Carlo của một <i>expert</i> privileged, chọn start state ở frontier</td><td>Restore bit-exact + branching để tạo recovery data</td><td>Chọn theo expert chứ không theo policy đích; ta đề xuất chọn theo learning utility Δp<sup>π</sup> (KIN-1, chưa chạy)</td></tr>
+<tr><td>ForkCast <a href="https://arxiv.org/abs/2610.18650">2610.18650</a></td><td>Test-time chọn Commit / Reobserve / Replan bằng V-JEPA 2-AC + progress head</td><td>WM counterfactual futures cho recovery</td><td>Test-time, progress proxy; bản tái lập của ta trên Goal: 62 / 32</td></tr>
+<tr><td>Dream2Fix <a href="https://arxiv.org/abs/2603.13528">2603.13528</a></td><td>Tổng hợp failure counterfactual + correction trong video WM (Ctrl-World), verifier học được, SFT một corrector</td><td>WM sinh cặp failure / correction</td><td>Verifier học được, không phải sim ground truth; corrector tách rời policy</td></tr>
+</table>
+<div class="callout ok"><b class="t">Những gì vẫn bảo vệ được</b><ul>
+<li><b>Tổ hợp</b>: WM + competence critic làm bộ lọc rẻ <i>và</i> chỉ chấp nhận khi continuation của chính frozen policy thành công từ state restore bit-exact <i>và</i> distill vào cùng VLA, có đo nominal. Chưa thấy bài nào làm đủ.</li>
+<li><b>Đo lường optimism dưới search</b>: tách gap mơ vs thật thành phần WM và phần critic, với FP / AUC / ECE và sim ground truth trên cùng bridge (winner's curse, gallery, E1 independence effect).</li>
+<li><b>So sánh matched-budget</b> các tín hiệu chấm điểm (C<sup>π</sup> vs goal-latent vs progress) và distill vs test-time planning, kể cả chạy lại BoT / ForkCast / LRS trên cùng protocol.</li>
+<li><b>Bằng chứng định lượng về acceptance bằng LLM</b>: precision 0.07-0.11 của judge trên cùng entry mà WM search giải 0.589.</li>
+</ul></div>
+<div class="callout bad"><b class="t">Không claim</b>"Đầu tiên dùng WM để plan recovery cho VLA", "đầu tiên dùng value theo policy cho recovery", "search + distill thay cho RL", "branch từ failure state", "học từ failure trajectory", "đầu tiên kiểm tra student takeover". Định vị đề xuất: RetryVLA là <i>amortisation lúc train + verification</i> cho kiểu recovery planning theo policy của Back on Track, cộng với phép đo lượng recovery tưởng tượng sống sót qua verification.</div>
+</section>
+<section id="next">
+<h2>9. Vấn đề mở và bước tiếp theo</h2>
+<p>Vấn đề trung tâm hiện nay: <b>làm sao thêm recovery skill mà không làm tụt nominal</b> trên một base mạnh (Goal, M0 85 / Original 79). Seed-to-seed SD của Original (2.5, khoảng 76-82) đã ngang cỡ gain (+3). Mọi phương pháp chỉ có ích nếu vừa dịch mean vừa không làm phương sai lớn thêm. Cả X1-X3 và P1-P3 dưới đây đều <b>chưa chạy</b>; chúng là đề xuất có thể đăng ký trước, chỉ dùng val + E8.</p>
+<div class="grid2">
+<div class="callout"><b class="t">Phía training (SOLUTIONS_TRAINING_2026-11-27)</b><ol class="tight">
+<li><b>X1 WiSE-FT / model soup</b> (0 training, ~8 GPU-h eval): nội suy trọng số Original ↔ G2-physns / G2-phys tại α ∈ {0.25, 0.5, 0.75}, có control nội suy Original ↔ Original seed khác. Mục tiêu: nominal ≥ Original + 2 và giữ ≥ ½ gain RSR_E8.</li>
+<li><b>X2 oracle-gated switch</b> (~1.5 GPU-h): chạy Original, chuyển sang recovery model khi có failure event hoặc tới step 150 chưa xong. Đây là upper bound rẻ cho ý "recovery adapter + router".</li>
+<li><b>X3 recovery-insulated SFT</b> (~9 GPU-h): loss của recovery anchor chỉ backprop vào action expert LoRA (theo kiểu knowledge insulation của π0.5); test ở share 20 %. Động cơ: trong recipe hiện tại SigLIP + projector được train full, nên frame recovery đi thẳng vào vision tower dùng chung.</li>
+</ol></div>
+<div class="callout"><b class="t">Phía dữ liệu (SOLUTIONS_DATA_2026-11-27)</b><ol class="tight">
+<li><b>P1 learnability budget</b> (0 sim, ~17 GPU-h): lọc theo FM loss của M0 + giới hạn gradient share trên bank có sẵn.</li>
+<li><b>P2 re-track</b> (~19 GPU-h): chỉ giữ recovery mà chính M0 tái tạo được (relabel theo policy).</li>
+<li><b>P3 guided π0 sampling</b> (~26 GPU-h): thay perturbation / CEM bằng sampling của π0 có value guidance tại failure state, verify bằng sim.</li>
+</ol></div>
+</div>
+<table>
+<tr><th>Việc còn treo</th><th>Trạng thái 2026-12-04</th><th>Việc cần làm</th></tr>
+<tr><td>E1 WM-DAgger × aux heads</td><td>Chain xong 2026-11-26 19:54 UTC; analysis có; verdict NULL / OTHER; chưa đăng ký</td><td>Đăng ký vào RESULTS, chạy idea-review bắt buộc trước khi đóng; online gate không được kích hoạt (không arm nào PASS)</td></tr>
+<tr><td>E2 ObjDyn</td><td>(b) FAIL → không vào online gate; self-exploit addendum đã replay</td><td>Đăng ký + đọc addendum</td></tr>
+<tr><td>LRS debug C1-C3 + v2-GT s8</td><td>Chưa chạy (shell 42c2100b terminate)</td><td>Xin shell mới; nếu C1 qua và C3 ≈ Original thì "drop là do data", arm trung thực = v2-GT × 3 seed</td></tr>
+<tr><td>Share sweep strict-phys (s7: 81 / 86 / 87)</td><td>1 seed, chưa đăng ký</td><td>Đăng ký đường cong; nếu theo đuổi thì 2 điểm tốt nhất × 3 seed (PLAN)</td></tr>
+<tr><td>Test split Goal (100 scene)</td><td>Chưa động tới</td><td>Chỉ dùng một lần, sau khi recipe đóng băng, × 3 seed cùng Original</td></tr>
+<tr><td>KIN-1 (learning-utility selection vs Kintsugi)</td><td>Đã đăng ký trước, chưa launch</td><td>Cần GPU</td></tr>
+<tr><td>Prevention (hinge L_P, anchoring L_A)</td><td>Chưa test; D_P dạng BC chưa cho kết quả</td><td>Chỉ chạy nếu recovery-without-regression được giải trước</td></tr>
+</table>
+<div class="callout warn"><b class="t">Kế hoạch real-world (chưa bắt đầu)</b>Không có reset và không có sim ground truth. Đề xuất (CUT_POINT_STUDY §3, VERIFICATION_COST): failure / progress monitor → các frame ứng viên → recoverability ước lượng bằng WM branching từ frame thật → verify một số ít trên robot. Khi đó WM pre-ranking mới trở nên bắt buộc (một trial trên robot tốn vài phút cộng công reset). Không được gọi dữ liệu chỉ có WM chấm là "verified".</div>
+</section>
+
+<section id="appendix">
+<h2>10. Phụ lục</h2>
+<h3 id="demos">10.1 Video demo (20 Hz, mọi frame)</h3>
+<p>Copy từ <code>docs/related_work/figs/demos/fullfps/</code> sang <code>assets/videos/</code> để thư mục báo cáo mang đi được; nếu bản copy thiếu, trình duyệt sẽ thử đường dẫn gốc trong repo.</p>
+<div class="grid2">
+<figure><video controls preload="metadata"><source src="assets/videos/wine_rack_d19__quad.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/wine_rack_d19__quad.mp4" type="video/mp4"></video>
+<figcaption>Wine rack, demo 19, cắt tại t = 75: người | M0 nominal | LRS v2 teacher + M0 | WM bridge + M0. Bridge jerk 0.031, ours thành công ở step 89; LRS chạy 600 step.</figcaption></figure>
+<figure><video controls preload="metadata"><source src="assets/videos/cream_cheese_d13__quad.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/cream_cheese_d13__quad.mp4" type="video/mp4"></video>
+<figcaption>Cream cheese, demo 13: cùng 4 panel. LRS teacher đổi gripper 55 lần (14.2 / 100 step) so với 25 của ours.</figcaption></figure>
+<figure><video controls preload="metadata"><source src="assets/videos/middle_drawer_d46__quad.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/middle_drawer_d46__quad.mp4" type="video/mp4"></video>
+<figcaption>Middle drawer, demo 46: LRS không có window nào cho entry này.</figcaption></figure>
+<figure><video controls preload="metadata"><source src="assets/videos/cream_cheese_d13__sbs_L_vs_W.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/cream_cheese_d13__sbs_L_vs_W.mp4" type="video/mp4"></video>
+<figcaption>Side by side: LRS teacher (trái) vs WM bridge (phải) trên cùng entry.</figcaption></figure>
+<figure><video controls preload="metadata"><source src="assets/videos/full_episode__wine_rack_d19_t075.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/full_episode__wine_rack_d19_t075.mp4" type="video/mp4"></video>
+<figcaption>Cả episode: M0 thử lần đầu từ t = 0 → CUT → WM bridge → M0 chạy tiếp → thành công, đặt cạnh M0 tự chạy từ cùng điểm cắt.</figcaption></figure>
+<figure><video controls preload="metadata"><source src="assets/videos/full_episode__distilled_g2phys_s7_wine_rack_d10_s8_t075.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/full_episode__distilled_g2phys_s7_wine_rack_d10_s8_t075.mp4" type="video/mp4"></video>
+<figcaption>Policy đã distill G2-phys s7, closed loop, trên entry held-out (seed 8, wine rack demo 10, t = 75): thành công 71 step sau điểm cắt; M0 một mình thất bại.</figcaption></figure>
+</div>
+<figure style="max-width:760px"><video controls preload="metadata"><source src="assets/videos/full_episode__middle_drawer_d46_on180_physns.mp4" type="video/mp4"><source src="../related_work/figs/demos/fullfps/full_episode__middle_drawer_d46_on180_physns.mp4" type="video/mp4"></video>
+<figcaption>Middle drawer, cắt tại onset (t = 180) với bridge của bank physns: bridge jerk 0.061, thành công ở step 248.</figcaption></figure>
+
+<h3 id="gloss">10.2 Thuật ngữ</h3>
+<dl class="gloss">
+<dt>VLA, π0, SmolVLA, M0, Original</dt><dd>Vision-Language-Action policy. Trên LIBERO-Recover, "π0" là SmolVLA base và "π1" là policy RetryVLA đã distill. Trên LIBERO-Goal, M0 = π0 3B (Physical Intelligence) + LoRA 4k; Original = M0 + 2k bước chỉ trên demo D0.</dd>
+<dt>RSR (Recovery Success Rate)</dt><dd>Tỉ lệ thành công khi policy bắt đầu từ một failure scene. RSR_E8 = trên 168 failure state held-out của M0 (audit seed 8); RSR_E8on = trên các entry tại onset.</dd>
+<dt>Nominal SR</dt><dd>Tỉ lệ thành công từ trạng thái đầu sạch (LIBERO-Spatial 10 × 50 hoặc Goal 100 val scene). Biên nominal = không thấp hơn tham chiếu quá 2 pt.</dd>
+<dt>C<sup>π</sup> (competence critic)</dt><dd>Critic ước lượng xác suất chính policy π tự hoàn thành task từ một state (nhãn = continuation thật của π). Khác với goal-latent ("trông giống goal") và progress ("đã đi được bao xa").</dd>
+<dt>Bridge, continuation</dt><dd>Bridge = đoạn action open-loop ngắn (≤ 50 step) đưa robot từ failure state về state mà policy làm tiếp được. Continuation = phần policy tự chạy sau bridge. Một trajectory recovery = bridge + continuation.</dd>
+<dt>Entry, cut, onset (t_on)</dt><dd>Entry = snapshot sim tại điểm cắt một rollout thất bại. Onset = thời điểm muộn nhất còn cứu được (t_last, ≥ 2/8 continuation thành công) + 20 step. Cut cố định = T/4, T/2, 3T/4.</dd>
+<dt>Verification</dt><dd>Restore snapshot bit-exact → chạy bridge → policy chạy tiếp → kiểm goal BDDL. Chỉ trajectory qua bước này mới được distill.</dd>
+<dt>FP (false positive), winner's curse</dt><dd>FP = ứng viên được WM + critic dự đoán thành công (&gt; 0.5) nhưng fail trong sim. Winner's curse = lấy max trên nhiều ước lượng nhiễu sẽ chọn đúng những ứng viên bị đánh giá quá cao.</dd>
+<dt>Anchor, share</dt><dd>Anchor = một frame huấn luyện (vị trí bắt đầu một action chunk 50 bước). Share = % anchor đến từ recovery data trong mix SFT.</dd>
+<dt>Phys filter (strict / physns), seam, jerk</dt><dd>Lọc vật lý bằng geometry privileged: xuyên vật, rơi bàn, vật nhảy khi không tiếp xúc, jerk ‖Δ³a‖, số lần đổi gripper, seam = bước nhảy action tại chỗ nối bridge ↔ policy. physns = không dùng seam rule.</dd>
+<dt>D0, D_R, D_P, D_F</dt><dd>Demo gốc; recovery bridge đã verify; cặp phòng ngừa a<sup>+</sup> &gt; a<sup>−</sup> tại s<sup>−</sup>; failure / negative (không bao giờ là target BC).</dd>
+<dt>L1-L4</dt><dd>Level của LIBERO-Recovery: L1 thử lại action, L2 điều chỉnh action, L3 khôi phục trạng thái vật, L4 dọn vật cản (không có trong split của ta).</dd>
+<dt>Paired Δ, bootstrap CI, McNemar, MDE</dt><dd>So sánh trên cùng scene / seed; CI 95 % bằng scene × seed bootstrap; McNemar trên các cặp bất đồng; MDE = hiệu ứng nhỏ nhất phát hiện được (~7 pt ở n = 100 × 3 seed, ~5-6 pt ở 5 seed).</dd>
+<dt>Preliminary</dt><dd>Số có trong log / doc nhưng chưa được đăng ký trong <code>experiments/RESULTS.md</code>.</dd>
+</dl>
+
+<h3 id="files">10.3 File nằm ở đâu, compute đã dùng</h3>
+<table>
+<tr><th>Cái gì</th><th>Ở đâu</th></tr>
+<tr><td>Mọi kết quả đã đăng ký</td><td><code>experiments/RESULTS.md</code></td></tr>
+<tr><td>Đăng ký trước, rule, deviation</td><td><code>experiments/PLAN.md</code>; nhật ký vận hành <code>experiments/NOTES.md</code></td></tr>
+<tr><td>Review / chẩn đoán</td><td><code>docs/research/REVIEW_2026-11-25_{GOAL,LRS,RECOVER}.md</code>, <code>REVIEW_2026-11-26_GOAL.md</code>, <code>DEBUG_2026-11-27_LRS.md</code>, <code>WM_OPTIMISM_VISUAL.md</code>, <code>DATA_FUNNEL_AND_FORGETTING.md</code>, <code>CUT_POINT_STUDY.md</code>, <code>VERIFICATION_COST.md</code>, <code>WM_3D_FOUNDATION.md</code>, <code>NOVELTY_VS_KINTSUGI.md</code>, <code>SOLUTIONS_{TRAINING,DATA}_2026-11-27.md</code></td></tr>
+<tr><td>Kế hoạch v2</td><td><code>docs/plans/RETRYVLA_V2_PLAN.md</code></td></tr>
+<tr><td>Related work</td><td><code>docs/related_work/{RELATED_WORK,WM_RECOVERY_OVERLAP,COMPARE_2610.05151,BACK_ON_TRACK_REPRO}.md</code></td></tr>
+<tr><td>Bảng tự động Goal / V2R / E1</td><td><code>runs/goal_rsi/g2.md</code>, <code>runs/_analysis/v2r/v2r.md</code>, <code>runs/e1/analyze.log</code>, <code>runs/_analysis/e2/e2.md</code></td></tr>
+<tr><td>Spec sơ đồ pipeline (v3)</td><td><code>docs/report/assets/retryvla-goal-pipeline-v3.yaml</code> (render bằng <code>.cursor/skills/flow-diagram</code>)</td></tr>
+</table>
+<p><b>Compute.</b> Cluster Determined, node A100 80 GB, shell 1-4 GPU (workspace IAS_SAMMerge). Chi phí điển hình (theo NOTES / review): một SFT trên Goal khoảng 2.4-3 h trên 1 A100 (2k bước × ~4.3 s + ~10 min val); một SFT SmolVLA trên Spatial khoảng 55 min; train một WM E1 khoảng 2.8 h khi chia GPU. Ngân sách sim cho PoC Spatial: 3.47 M env transition (WM data 1.39 M + critic 0.82 M + verify 1.26 M + precheck 0.13 M) trên 256 failure. Một lần verify trong sim mất khoảng 6-9 s wall (1 A100 + 8 CPU worker); một ứng viên chấm bằng latent WM khoảng 0.2-1.5 ms. Teacher loop LRS: 15 LLM call và 147 s wall cho mỗi entry.</p>
+<p class="meta">Báo cáo do agent tạo ngày 2026-12-04 từ trạng thái repo tại commit <code>5c57729</code> cộng các log chưa đăng ký (được đánh dấu). Không có thí nghiệm mới nào được chạy để viết báo cáo này.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>
