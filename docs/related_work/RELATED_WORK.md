@@ -522,3 +522,70 @@ trên LIBERO sai 321 mm (zero-shot) / 226 mm (fine-tune) trên moving points ful
 như RQ3 của mình; hai bài gần nhất (2512.09929, 2608.18669) xử lý exploitation bằng **data / training của WM** và cho kết
 quả trái chiều. Do đó khuyến nghị E1 (WM-DAgger x 3D-aux heads, đo self-exploitation) và E2 (ORD-WM-lite làm partner ít
 tương quan) trong `WM_3D_FOUNDATION.md`, không đổi encoder.
+
+---
+
+## R. Graph trên state cho world model + GRAIL (rà soát 2026-12-07)
+
+Bối cảnh: user hỏi (1) GRAIL khác RetryVLA ở đâu, (2) có bài nào làm graph cho WM chưa, để WM *construct* recovery thay
+vì chỉ xếp hạng. Bằng chứng nội bộ và thuật toán đề xuất: [`../research/WM_DESIGN_EVIDENCE.md`](../research/WM_DESIGN_EVIDENCE.md),
+`experiments/PLAN.md` mục "ARG". Tất cả ID dưới đây đã kiểm tra trên arXiv API ngày 2026-12-07 (tiêu đề khớp); mới đọc
+abstract + các đoạn phương pháp chính, chưa đọc kỹ toàn văn.
+
+### R1. GRAIL: *Generating Humanoid Loco-Manipulation from World Models*
+- Link: [arXiv 2606.05160](https://arxiv.org/abs/2606.05160) · [project](https://research.nvidia.com/labs/dair/grail/) · NVIDIA + UCLA · v1 03/06/2026, v2 19/10/2026 (slide CoRL 2026).
+- **Phương pháp**: scene 3D dựng sẵn (Infinigen, camera / scale / depth biết trước, nhân vật theo tỉ lệ G1) → video
+  foundation model sinh video người tương tác → tái dựng 4D (GENMO + FoundationPose + tối ưu có tiếp xúc) → retarget
+  sang G1 → tracker vật lý (SONIC + adaptor object-aware) trong Isaac Lab; dữ liệu phát hành là thứ **sim thực hiện được**.
+- **Kết quả**: > 20k sequence (paper), 35k+ (dataset HF); tracking success 81.4 % (full) vs 39.7-57.9 % ablation;
+  real G1: pick-up 84 %, leo cầu thang 90 %. Có bước failure-filter (SAM2 mask vs silhouette, τ = 0.2) "discards a
+  non-trivial fraction".
+- **Khác RetryVLA**: WM là **nguồn sinh hành vi** (prior video người), sim chỉ lọc tính khả thi; mục tiêu là kỹ năng
+  nominal từ scene sạch. RetryVLA: hành vi do search / primitive / π đề xuất, WM chỉ lọc, nhãn = task success có π
+  continuation từ failure thật. Bước tái dựng 4D của GRAIL là cách *gắn action* cho output WM (mắt xích thiếu ở arm 3/4
+  action-free của mình). Ủng hộ luận điểm "verification làm dữ liệu dùng được".
+
+### R2. Long-Horizon Planning with Latent World Models via Graph Anchors
+- Link: [arXiv 2611.34509](https://arxiv.org/abs/2611.34509) · arXiv preprint (v2).
+- **Phát hiện**: khoảng cách latent tới goal (i) mất tín hiệu hướng khi goal xa, (ii) **nặng về tay hơn vật** nên hỏng
+  lúc tiếp xúc; đo trên 6 representation (pixel, V-JEPA 2, ...) và 9 task Meta-World.
+- **Phương pháp**: graph thưa dựng một lần trên frame huấn luyện của WM (cạnh thời gian thật + cạnh láng giềng 1 bước),
+  mỗi bước plan nhắm tới node vài bước phía trước trên đường ngắn nhất. Training-free. Push-T 5 → 71 %, PointMaze-Large 8 → 87 %.
+- **Khác RetryVLA**: nominal goal reaching lúc test. Giải thích trực tiếp kết quả goal-latent của mình (0.187 vs 0.417)
+  và là nguồn của yêu cầu R5 / R6 trong ARG.
+
+### R3. METRO-WM: *Long-Horizon Latent Planning with Realisable Sub-Goals*
+- Link: [arXiv 2609.31868](https://arxiv.org/abs/2609.31868) · arXiv preprint (v3).
+- **Phát hiện**: macro planner sinh subgoal latent tự do thường **không đạt được về vật lý**. Sửa: subgoal = frame thật lấy
+  từ graph trên demo / random trajectories, ghép nhiều episode; re-plan ngay khi lệch. +37 pt vs hierarchical baseline, nhanh 10.9×.
+- **Khác RetryVLA**: không recovery, không verify, không distill. Cùng nguyên tắc "đích phải là state thật" với ARG.
+
+### R4. World-as-Graph (WaG): *Relational World Modeling Through Latent Space Graphs*
+- Link: [arXiv 2609.38927](https://arxiv.org/abs/2609.38927) · arXiv preprint.
+- **Phương pháp**: WM kiểu JEPA trên slot object-centric, dựng graph quan hệ theo thời gian + memory object-level.
+  PushT 90.7 % với 6 × 128 token (DINO-WM 91.3 % với 196 × 384).
+- **Khác RetryVLA**: graph *bên trong* WM (dynamics quan hệ), không xử lý exploitation dưới search. Ứng viên cho WM
+  object-centric nếu thay WM v1.
+
+### R5. FIOC-WM: *Learning Interactive World Model for Object-Centric Reinforcement Learning*
+- Link: [arXiv 2511.02225](https://arxiv.org/abs/2511.02225) · arXiv preprint.
+- Object latent + cấu trúc tương tác học từ pixel, dùng cho RL phân cấp. Cùng nhóm với R4.
+
+### R6. Graph search trên replay / landmark (kinh điển)
+- **SoRB** [1906.05253](https://arxiv.org/abs/1906.05253) (NeurIPS 2019): node = observation trong replay buffer, cạnh = khoảng cách từ goal-conditioned Q, Dijkstra ra waypoint.
+- **Sparse Graphical Memory** [2003.06417](https://arxiv.org/abs/2003.06417) (NeurIPS 2020): gộp node theo two-way consistency, graph thưa và bền hơn.
+- **L3P, "World Model as a Graph"** (ICML 2021, PMLR v139 zhang21x): landmark latent học được, cạnh = reachability từ Q.
+- Khác RetryVLA: goal reaching trong RL; ARG mượn ý "node = state thật, cạnh = reachability cục bộ", nhưng node được gán
+  **competence đo thật của π đóng băng** và mọi route được sim verify.
+
+### R7. Graph ở mức task / symbolic cho recovery
+- **UniManip** [2602.13086](https://arxiv.org/abs/2602.13086): Agentic Operational Graph + scene graph vật lý, verify + recover cục bộ / toàn cục; LIBERO-Pro.
+- **AgentChord** [2605.11951](https://arxiv.org/abs/2605.11951): task graph có sẵn nhánh recovery dự phòng, monitor độ trễ thấp.
+- **GAVEL** [2609.19315](https://arxiv.org/abs/2609.19315): graph WM (precondition / effect / belief) verify và sửa plan LLM trên BEHAVIOR-1K.
+- Khác RetryVLA: mức kế hoạch / skill, không phải bridge mức action từ failure tiếp xúc; ít chồng lấn.
+
+**Kết luận R**: graph trên state thật đã được dùng để chống subgoal ảo (R2, R3) và để ghép dữ liệu (Needle 2610.02339,
+mục L). Chưa thấy bài nào dựng graph trên state thật **gán nhãn bằng competence đo được của chính policy**, dùng nó để
+WM thiết kế route recovery từ failure tự nhiên, verify route bằng sim + π continuation, rồi distill vào VLA. Rủi ro
+novelty lớn nhất: Needle (stitch failure → success có verify học được) và Graph Anchors / METRO (graph anchor cho WM);
+ARG phải thắng ablation A1 (bỏ WM check) và A2 (xếp bằng C^π tưởng tượng) mới có câu chuyện riêng.

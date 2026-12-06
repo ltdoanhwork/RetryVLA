@@ -1396,3 +1396,83 @@ scene x seed bootstrap 10k, McNemar fixed / broken. Test split untouched.
 - Compute: own 4-GPU shell `vla_RetryVLA_DoanhLT_4g` (2026-12-04); shared queue `scripts/x1x2/queue.txt` (lanes
   `scripts/x1x2/x_lane.sh`) after the LRS-G debug controls C1 / C2 / C3 and lrs2gt_s8 (DEBUG_2026-11-27_LRS section 3),
   one GPU each, then all four GPUs pull X1 / X2 jobs.
+
+## ARG: Anchored Recovery Graph, WM designs recovery routes over REAL states (user request 2026-12-07; written BEFORE any ARG result)
+Status: intake only (nothing launched). Evidence audit that motivates the design: `docs/research/WM_DESIGN_EVIDENCE.md`
+(15 measured rows, 9 WM / critic families, 2 suites, 2 policies; requirements R1-R8). Related work: RELATED_WORK "R".
+
+- **Research question**: can the WM *construct* recovery (choose where to go and how), not only rank a library, without
+  the winner's-curse collapse seen in every WM we tested (gap +0.33..+0.56 on own picks at N = 512, FP 0.65-0.85)?
+- **Idea in one line**: the WM never scores an imagined state with C^π. It plans a short route on a graph whose nodes are
+  REAL states with MEASURED competence of the frozen π, and is only asked a local, checkable question per hop:
+  "do these actions bring me into that node?" Sim still verifies every route (bridge + π continuation).
+- **Algorithm (ARG)**:
+  1. *Nodes* (0 new sim, train split only, group-disjoint from the instance being solved, as E1 D1): every real end state
+     of an already verified bridge (critic3d `collect_v1`, `verif_r1`, `verif_m5b`: ~33k bridges with privileged sym
+     25-d + true latents), plus demo frames (`data/wm/demo_latents_spatial.pt`). Each state gets a task-relative
+     signature σ = (EE pose relative to the target object, gripper open / closed, grasp / contact flags, object
+     up-axis, goal-region relation), clustered per task. Node competence ĉ(σ) = Wilson LOWER bound of the REAL π
+     continuation success of the states in the cluster (these outcomes already exist: each verified bridge was continued
+     by π). R1, R5.
+  2. *Edges*: (a) recorded transitions between clusters (bridge start -> end, along π continuations / demos) with
+     empirical success P_rec; (b) proposed edges between nearby clusters with no record, probability from the WM
+     reach model below, penalised (pessimism) and capped at 2 unverified hops per route.
+  3. *Route design* from failure state s_f (σ_f read from the real current latent by the RGR geometry / sym head;
+     privileged σ_f only in arm M2): k-best paths σ_f -> σ* maximising log ĉ(σ*) + Σ log P(edge) − λ_len · hops
+     − λ_j · predicted jerk. This is where the WM "designs" the recovery (back off, re-align, re-grasp, ...).
+  4. *Instantiate each hop as executable actions* (R4, R8), in the current object frame: (i) retarget recorded action
+     segments of the same edge type (relative EE motion), (ii) smooth OSC reach to the target relative EE pose +
+     gripper command with a lift waypoint, (iii) goal-conditioned IDM samples (trained on real segments, Needle-style).
+  5. *Local WM check* (R2, R3, R6, R7): WM v1 imagines each hop (h <= 50 env steps); reach score = P(σ̂(imagined end) in
+     target cluster), σ̂ from the sym / geometry head (object-weighted, not raw latent distance), vetoed when ObjDyn
+     (E2) disagrees. At most N_max = 32 instantiations scored per hop (gap was +0.09 at N = 32 vs +0.33 at 512).
+  6. *Verify* top-16 distinct routes in sim from the exact snapshot: execute hops, then π continues to the step cap;
+     success = BDDL. Also log whether each hop really reached its node (true σ of the real end state) -> edge labels.
+  7. *Grow the graph*: verified end states become nodes, edge outcomes update P_rec (local, real labels, unlike the
+     global WM retraining of E1 which the next search re-exploited).
+  8. *Distil* verified routes (bridge + π continuation), physics filter + visual check, π1 recipe, count-matched.
+- **Hypothesis**: because the optimised quantities are real-state competence (measured) and a local reach probability
+  (short horizon, bounded N, object-centric, vetoed), the own-pick over-optimism stays small and does NOT grow with
+  search pressure; routes are smoother than WM-from-noise (M11: jerk 0.22) and reach strategies outside the library.
+  Expected: hits / sim >= wm_diverse (0.15-0.17) with solved not lower, reach-gap <= 0.15; union with the library
+  solves >= 5 % more instances.
+- **Falsified if**: (i) at G0 the ARG score's own-pick FP / gap grows with N as fast as imagined C^π; or (ii) the oracle
+  arm O1 shows the route space contains no more solutions than the library (then anchors on real states are not the
+  missing ingredient); or (iii) M1 passes G0 / G1 but at G2 hits / sim and solved are both below C0.
+- **Closest prior work**: Graph Anchors 2611.34509, METRO-WM 2609.31868 (graphs over real frames for latent-WM
+  planning, nominal goal reaching, test-time), Needle 2610.02339 (verified local stitches incl. failure -> success,
+  learned verifier, no sim), SoRB / SGM / L3P (graph search over replay states), Kintsugi-VLA 2609.31048 (real
+  recoverability from failed rollouts). ARG differs: failure-conditioned, nodes labelled by the FROZEN π's measured
+  competence, sim verification with π continuation, offline data generation distilled into the VLA.
+- **Arms** (search level; same instances, snapshots, continuation seeds; 16 verifications / instance):
+  C0 `wm_diverse` (library + WM v1 + C^π v2, in-run control, = π1's data source); C1 random library (floor);
+  C2 `wm_plan_v2` (WM designs freely from noise; M11); O1 ARG-oracle (same graph, hop reach and σ from privileged
+  state, hop executions NOT charged = coverage upper bound); M1 **ARG-obs (primary)**; M2 ARG-priv (σ_f and object pose
+  from sim state, allowed only for offline data generation, reported separately); ablations A1 ARG without the WM check
+  (graph score only: what the WM adds), A2 ARG routes ranked by imagined C^π (tests R1), A3 reach by raw DINOv2 latent
+  distance (tests R6).
+- **Instances / split / budget**: M5b TRAIN shards 0-3 = 127 instances (RGR / M11 set), graph built only from
+  failure-episode groups other than the instance's own. Pilot: shard 0 (32). Budget per instance: 16 verified routes,
+  sim steps = hops + continuation, reported as hits / 1k sim next to solved. Spatial test untouched until a frozen recipe.
+- **Primary metric + tests**: solved (>= 1 of 16) by exact McNemar vs C0; hits / instance by sign-flip; stability =
+  reach-gap (predicted − realised reach) and FP on own picks at N_max in {8, 32, 128}; jerk / gripper flips / manifold
+  distance of successes; new strategy cells vs the library (M11 definition); per level L1-L3.
+- **Gates / decision rules**:
+  - G0 (offline, 0 new sim, before any online run): on `verif_m5b` candidates (real outcomes known) select top-k at
+    N = 8 / 32 / 128 / 512 by (a) imagined C^π [reference] and (b) the ARG score (ĉ of the matched node × reach). PASS if
+    ARG FP at N = 512 <= 0.60, its gap increase from N = 8 to 512 is <= half of (a)'s, and p@4 >= (a)'s. FAIL -> diagnose
+    (signature too coarse? reach head on imagined states, AUC 0.61 in RGR?) and redesign before G1.
+  - G1 (coverage, pilot 32 instances, O1 + M1 + C0): continue if O1 best-of-pool solved >= C0 solved or O1 adds >= 4
+    instances unsolved by C0; else the route space is too weak (diagnose: instantiation, signature, node coverage).
+  - G2 (127 instances): distil if M1 vs C0 has (n01 > n10 and McNemar p < 0.10) OR (hits / 1k sim higher, sign-flip
+    p < 0.10, and n01 >= n10), AND reach-gap <= 0.15, AND FP <= 0.60, AND success jerk <= 1.2 x C0. If M1 ~ C0 but the
+    union adds >= 6 instances: distil the union bank (C0 + M1) instead.
+  - G3 (distil, 3 SFT seeds, π1 recipe, count-matched to 208): ARG bank vs π1 bank vs union; Spatial dev RSR (56 x 10)
+    + nominal (margin 2 pt) + per level. Continue to the Goal protocol (G2-phys pipeline, E8 + val) only if ARG or union
+    >= π1 with CI lower bound > −0.02 and nominal within margin.
+  - Inconclusive (not negative) if discordant pairs < 30 at G2.
+- **Minimum detectable effect** (n = 127 paired, alpha 0.10 two-sided, power 0.8, discordance 0.20-0.30): solved
+  difference ~0.10-0.12; hits / instance sign-flip is more sensitive (RGR detected −0.28 at n = 127).
+- **Cost estimate**: G0 ~2-4 GPU-h (re-imagination + sym head), 0 sim. G1 ~1 shell-day (32 instances x 4 arms, CPU sim
+  workers). G2 ~2-3 shell-days. G3 3 SFT x 55 min + evals.
+- Review: mandatory adversarial review (idea-loop step 4) after G2 or after any FAIL, before any verdict.
