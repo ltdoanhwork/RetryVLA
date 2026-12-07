@@ -1575,3 +1575,52 @@ Pre-registration (2026-11-26 17:55 UTC, written BEFORE any control result; recip
   window loss. Val gripper chatter 12-14 flips / ep for lrs2 vs 2.6-3.2 Original. Compute: own shell 9119f6d6 never
   ran (TERMINATED); borrowed f43a0cac:1 CPU-starved (load 47/32), lane killed 03:33, claim released; new own shell
   42c2100b requested 03:34 (QUEUED), local watcher rv_lrsdbg_watch launches C1/C2/C3 + lrs2gt_s8 and kills it after.
+- 2026-12-07 07:30 UTC ARG implementation choices + deviations from PLAN "ARG" (written BEFORE any ARG number):
+  - Compute: this container (4337969d747b) exposes 1 A100 (GPU0, shared with a foreign 18 GB / 100 % util job, never
+    touched); ARG jobs are light (WM v1 + DINOv2-small + GeomHead + SmolVLA, < 8 GB). Sim workers <= 12 (load ~12/32).
+  - Instances = the 75 E1 held-out instances (configs/exp/e1_split.json, group-disjoint), NOT the 127 M5b shards 0-3:
+    the node / edge bank is built from collect_v1 + verif_r1 + verif_m5b train_pool with every held-out failure
+    group removed, so any of the other 127 would leak. MDE at n = 75 (discordance 0.25) ~0.14 solved -> G2-type
+    claims are underpowered; this run is the G0 / G1 stage.
+  - Signature sigma (12-d, task-relative, GEOM_KEYS only so that the observation-only GeomHead can predict it):
+    eef - obj (3), obj - goal (3), obj_upz, grip_open, d_grip_obj, finger_obj_contact, obj_lift, off_table;
+    standardised with bank stds. Node competence c_hat(sigma) = Wilson lower bound (z = 1) of the real pi
+    continuation success of the k = 32 nearest bank END states of the same task, times a distance pessimism factor
+    exp(-max(0, dbar / d0 - 1)) (d0 = median leave-one-out kNN distance of the bank).
+  - G0 deviation: verif_m5b stores 64 candidates / instance (16 random + 48 WM v1-picked), so the offline curve uses
+    random subsets N in {8, 16, 32, 64} (200 draws), top-4 by score; N = 128 / 512 are measured online (G1 arms rank
+    pools of ~200 own candidates). Because ARG scores are lower bounds (mostly < 0.5), "FP" is reported both as
+    P(fail | score > 0.5) and as 1 - p@4; the G0 rule uses 1 - p@4 <= 0.60 at the largest N.
+  - Imagined end state for G0 = WM v1 open-loop rollout from the stored true frame 0 (as E2 geom_veto); sigma_hat from
+    the RGR GeomHead on it (M1 obs) and from ObjDyn (M2 priv, privileged t = 0 state).
+  - G1 controls with 0 new sim: C0 = verif_m5b `wm_diverse` 16, C1 = `random` 16 (same snapshots, continuation
+    seed scheme crc32(instance) + slot as compare_arms). New-sim arms: M2 ARG-priv, M1 ARG-obs, A1 graph prior only
+    (no WM), A2 ARG candidates ranked by imagined C^pi v2. Candidates = recorded-edge transfers (bank bridges of the
+    same task whose start sigma is near sigma_f) + reach-to-anchor routes (open / lift / move / descend / [close,
+    lift] waypoints in OSC deltas, 50 steps, gain calibrated on bank bridges). Unique candidates verified once.
+- 2026-12-07 07:50 UTC ARG G0 read-out (runs/_analysis/arg/g0.md, g0_diag.md; 75 held-out, 4,800 verified candidates,
+  0 new sim). Pre-registered rule: **FAIL** for arg_obs / arg_priv / arg_min, on the absolute criterion only
+  (1 - p@4 at N = 64: 0.69 / 0.69 / 0.68 > 0.60). Diagnosis: the threshold is unreachable on this pool; perfect
+  ranking gives 0.373 (22 / 75 instances have 0 successes among the 64) and C^pi on the TRUE end latent gives 0.633.
+  The two relative criteria pass: gap growth N 8 -> 64 +0.047 / +0.055 / 0.000 vs C^pi imagined +0.231; p@4
+  0.300 / 0.297 / 0.320 vs 0.247 (paired bootstrap +0.053 [-0.003, +0.110], +0.050 [0.000, +0.100], +0.073 [+0.010,
+  +0.137]). Calibration: arg_obs bins 0.38 -> SR 0.38, 0.63 -> 0.61; C^pi imagined 0.98 -> SR 0.26. Caveat: 48 / 64
+  candidates were chosen by WM v1's own C^pi, so this favours ARG (independence effect, as E2); ARG's
+  SELF-exploitation is only tested online (G1).
+- 2026-12-07 07:55 UTC ARG G1 pre-registration (written AFTER G0, BEFORE any G1 number; deviation: G0 FAIL by the
+  letter, G1 run as the diagnosis follow-up because the failed criterion is infeasible even for oracles):
+  - 75 held-out instances (pilot: first 8 to time it). Arms, 16 verified each, bridge 50 steps + pi continuation
+    300 (= M5b), policy seed crc32(instance) + slot (= compare_arms), record sym at t = 50 + images at t = 0 / 50:
+    M1 ARG-obs (sigma_f from GeomHead on the real frame 0, ranked by arg_obs on the WM v1 imagined end),
+    M2 ARG-priv (sigma_f privileged, ranked by arg_min = min(GeomHead, ObjDyn)), A1 graph prior only (M2's
+    candidates, no WM), A2 M2's candidates ranked by imagined C^pi v2. Picks = diverse top-16 (diverse_ranking on
+    the imagined end feature, as wm_diverse). Controls (0 new sim): C0 verif_m5b wm_diverse 16, C1 random 16.
+  - Primary: hits / instance (sign-flip) and solved (exact McNemar) of M1 and M2 vs C0. Stability: own-score gap
+    (mean score - SR of the arm's picks) and score-on-imagined minus score-on-TRUE t = 50 sigma.
+  - Rules: "promising -> scale (more instances / distil)" if M1 or M2 has hits / inst > C0 with sign-flip p < 0.10
+    AND n01 >= n10 AND |own gap| <= 0.15. "WM adds value" if M2 > A1 on hits (p < 0.10). "R1 matters" if M2 > A2.
+    "Route space adds coverage" if the union of ARG-verified candidates (<= 64 distinct) solves >= 4 instances that
+    none of the 64 verif_m5b candidates solve. Otherwise: negative at n = 75 -> diagnosis + review, no distil.
+- 2026-12-07 07:37 UTC ARG G1 STOPPED by user request ("không chạy GPU, chỉ triển khai code"): tmux arg_g1 killed
+  after 5 / 75 instances (data/arg/g1/, kept; NOT interpreted, too few). No ARG job is running. Resume later with
+  `python -m scripts.arg.online --workers 12` (skips finished instances), then `python -m scripts.arg.analyze_g1`.

@@ -1897,3 +1897,25 @@ Compute:
 - Watcher: local tmux `rv_x4_watch` (`scripts/x1x2/watch_lanes.sh ... borrow`): 10-min polls, relaunch a vanished
   lane (resumable), owner back-off (kills only rv_x4_*), log `runs/_logs/rv_x4_watch_*.log`. No auto-analysis yet.
 - X1 / X2 skipped from the doc (budget): FM-loss-along-alpha diagnostic, E8 for X1-d.
+
+## ARG G0: Anchored Recovery Graph score vs imagined C^pi, offline (2026-12-07; 75 E1 held-out instances, 4,800 verified candidates, 0 new sim)
+Design: PLAN "ARG"; deviations + read-out: NOTES 2026-12-07 07:30 / 07:50 UTC; evidence audit docs/research/WM_DESIGN_EVIDENCE.md.
+Code `retryvla/search/arg.py`, `scripts/arg/g0_offline.py`, `scripts/arg/g0_diag.py` -> runs/_analysis/arg/{g0.md, g0_diag.md}.
+Score = Wilson-LB competence of the 32 nearest REAL bank end states (same task, held-out groups excluded; 16,496
+bridges) at the predicted 12-d task-relative signature of the imagined end state, x distance pessimism.
+
+| score | AUC | p@4 (64 cands) | gap top-4 (score - SR) | gap at N = 8 / 64 | p@4 vs C^pi imagined, paired bootstrap |
+|---|---|---|---|---|---|
+| C^pi v2 on WM v1 imagined end (current) | 0.760 | 0.247 | +0.741 | +0.510 / +0.741 | ref |
+| ARG-obs (GeomHead on imagined end) | 0.755 | 0.300 | +0.004 | -0.049 / -0.002 | +0.053 [-0.003, +0.110] |
+| ARG-priv (ObjDyn) | 0.761 | 0.297 | +0.015 | -0.054 / +0.001 | +0.050 [0.000, +0.100] |
+| ARG-min (veto) | 0.754 | 0.320 | -0.086 | -0.085 / -0.086 | +0.073 [+0.010, +0.137] |
+| ARG on TRUE end (upper bound) | 0.794 | 0.330 | -0.016 | | +0.083 [+0.030, +0.143] |
+| C^pi v2 on TRUE end latent | 0.829 | 0.367 | +0.360 | +0.150 / +0.360 | +0.120 [+0.053, +0.190] |
+
+Pre-registered G0: **FAIL** by the letter (1 - p@4 0.68-0.69 > 0.60); the relative criteria pass (gap growth
++0.00..+0.06 vs +0.23; p@4 above C^pi). The absolute threshold is unreachable on this pool (perfect ranking 0.373,
+C^pi on TRUE latents 0.633; 22 / 75 instances have no success among the 64). Calibration: ARG-obs score bins
+0.38 / 0.63 -> SR 0.38 / 0.61, while imagined C^pi 0.98 -> SR 0.26. Caveat: 48 / 64 candidates were chosen by WM v1's
+own C^pi (independence effect in ARG's favour); ARG's SELF-exploitation is tested only in G1 (online, stopped at
+5 / 75 on user request, not interpreted). Adversarial review (idea-loop step 4) pending; no verdict.
