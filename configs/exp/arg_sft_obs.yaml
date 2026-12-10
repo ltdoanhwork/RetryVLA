@@ -1,0 +1,10 @@
+# ARG G3 (exploratory, user request 2026-12-10): SFT from pi1-nominal on the ARG-obs verified routes of the 256 M5b
+# TRAIN failures (scripts/arg/gen_bank.py), EXACTLY pi1's recipe (m5c_sft_wm_diverse_rr): 208 trajectories round-robin,
+# 6000 steps, bs 32, lr 5e-5, 50 % nominal replay, seed 0. Only the recovery source changes.
+defaults: [exp/m5b_sft_wm_diverse]
+milestone: ARG
+tag: arg_sft_obs_rr
+train:
+  recovery_datasets: [data/recovery/arg/s*/arg_obs]
+  max_recovery_trajectories: 208
+  subset_mode: roundrobin

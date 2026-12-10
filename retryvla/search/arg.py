@@ -125,6 +125,7 @@ class Competence:
         self.k, self.z, self.dev = k, z, torch.device(dev)
         self.scale = torch.as_tensor(bank.scale, device=self.dev)
         self.by: dict[str, tuple[torch.Tensor, torch.Tensor, float]] = {}
+        self.grp: dict[str, np.ndarray] = {}
         for t in sorted(set(bank.task)):
             m = bank.task == t
             x = torch.as_tensor(bank.s1[m], device=self.dev) / self.scale
@@ -134,16 +135,24 @@ class Competence:
             kk = min(k, len(x) - 1)
             d0 = float(d.topk(kk, largest=False).values.mean(1).median())
             self.by[t] = (x, y, d0)
+            self.grp[t] = bank.grp[m]
 
     @torch.no_grad()
-    def __call__(self, task: str, s: np.ndarray, return_parts: bool = False):
+    def __call__(self, task: str, s: np.ndarray, return_parts: bool = False, exclude: str | None = None):
+        """exclude: failure group whose bank nodes are ignored (leave-group-out when generating data for an
+        instance whose own verified bridges are in the bank)."""
         if task not in self.by:
             out = np.zeros(len(s), np.float32)
             return (out, out, out) if return_parts else out
         x, y, d0 = self.by[task]
         q = torch.as_tensor(np.asarray(s, np.float32), device=self.dev) / self.scale
-        kk = min(self.k, len(x))
-        dist, idx = torch.cdist(q, x).topk(kk, largest=False)
+        D = torch.cdist(q, x)
+        if exclude is not None:
+            m = torch.as_tensor(self.grp[task] == exclude, device=self.dev)
+            if m.any():
+                D[:, m] = float("inf")
+        kk = min(self.k, len(x) - int((self.grp[task] == exclude).sum()) if exclude is not None else len(x))
+        dist, idx = D.topk(kk, largest=False)
         succ = y[idx].sum(1).cpu().numpy()
         lb = wilson_lb(succ, np.full(len(q), kk, np.float32), self.z)
         dbar = dist.mean(1).cpu().numpy()
@@ -205,12 +214,16 @@ def reach_route(eef: np.ndarray, obj: np.ndarray, anchor_g: np.ndarray, gain: np
 
 
 def propose(bank: Bank, comp: Competence, task: str, g_f: np.ndarray, eef: np.ndarray, gain: np.ndarray,
-            n_edges: int = 96, n_anchors: int = 48, seed: int = 0) -> dict:
+            n_edges: int = 96, n_anchors: int = 48, seed: int = 0, exclude: str | None = None) -> dict:
     """Route candidates for one failure state (task, current geometry g_f [16], current eef [3]).
     Returns {actions [N, 50, 7], kind [N], prior [N] (graph score, no WM), anchor_c [N]}."""
     rng = np.random.default_rng(seed)
-    m = np.nonzero(bank.task == task)[0]
+    m = np.nonzero((bank.task == task) & (bank.grp != (exclude if exclude is not None else "")))[0]
     sf = sigma(g_f)[None] / bank.scale
+    comp_ = comp
+
+    def comp(t, s):  # noqa: E306 (leave-group-out competence inside this proposal)
+        return comp_(t, s, exclude=exclude)
     acts, kind, prior, ac = [], [], [], []
     # (i) recorded edges: bridges of this task that STARTED near sigma_f; prior = Wilson LB of the success of the
     # start-neighbourhood edges that end in the same end-node neighbourhood (here: the edge's own end competence

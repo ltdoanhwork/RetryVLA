@@ -1624,3 +1624,17 @@ Pre-registration (2026-11-26 17:55 UTC, written BEFORE any control result; recip
 - 2026-12-07 07:37 UTC ARG G1 STOPPED by user request ("không chạy GPU, chỉ triển khai code"): tmux arg_g1 killed
   after 5 / 75 instances (data/arg/g1/, kept; NOT interpreted, too few). No ARG job is running. Resume later with
   `python -m scripts.arg.online --workers 12` (skips finished instances), then `python -m scripts.arg.analyze_g1`.
+- 2026-12-10 04:40 UTC ARG G3 (distillation) pre-registration, exploratory: user request "triển khai train idea
+  trên máy này" BEFORE G1 / G2 finished (deviation from PLAN "ARG": G3 was gated on G2). Machine b4c4921dee0b
+  (1 A100 shared with the user's AM_DiT job, ~27 GB; never touched). Written BEFORE any G3 number.
+  - Data: scripts/arg/gen_bank.py, arm M1 ARG-obs on the 256 M5b TRAIN failures (same states as pi1's bank),
+    16 verifications / instance (= wm_diverse), bank of real verified bridges with the instance's OWN failure group
+    left out (leave-group-out kNN + edges), <= 4 successes / instance by score -> data/recovery/arg/s*/arg_obs.
+  - Visual check of the bank (retryvla-visual-check, n = 8) before SFT.
+  - SFT: configs/exp/arg_sft_obs.yaml = pi1's exact recipe (208 round-robin, 6k, init pi1-nominal), seed 0.
+    If the bank has < 208 trajectories, train on all of them and report the count (not count-matched).
+  - Eval: Spatial test (dev) RSR 56 x 10 + nominal 10 x 50, same protocol as pi1 (m5c DAG).
+  - Reading (1 seed = preliminary): vs pi1 seed 0 (0.439 / 0.808) and pi1 3-seed 0.418 ± 0.021 / 0.785; scene
+    bootstrap. "Worth 3 seeds" if RSR >= 0.40 with nominal within 2 pt of pi1-nominal (0.796); "ARG data
+    clearly worse" if RSR <= 0.35. Search-side stats (solved / hits vs M5b wm_diverse on the same 256) are reported
+    from stats.jsonl.
