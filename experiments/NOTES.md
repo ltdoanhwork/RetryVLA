@@ -1643,3 +1643,12 @@ Pre-registration (2026-11-26 17:55 UTC, written BEFORE any control result; recip
   `...episode_020` belongs to that group, so leave-group-out leaves 0 nodes (argmin of an empty set in propose).
   Fix (before any SFT / eval number): such instances are SKIPPED and counted as unsolved for ARG (logged in
   stats.jsonl); no cross-task fallback. Shards 0-4 are regenerated from scratch (writer is per shard).
+- 2026-12-11 04:12 UTC ARG G3 deviation (user: submit tmux jobs, do not block on the agent): VISUAL_OK set upfront,
+  so the chain renders the visual-check sheets and continues to SFT without waiting; the sheets
+  (runs/_analysis/visual_check/arg/arg_obs_s0) are reviewed after the fact, before any result is reported.
+- 2026-12-11 04:18 UTC ARG G3 STOPPED by user ("huỷ job"): tmux arg_g3 + all gen_bank workers killed; no ARG job
+  running. State: shards 5-7 DONE (96 instances, 190 episodes, data/recovery/arg/s{5,6,7}); shards 0-4 partial
+  (incomplete writers, not usable). No SFT, no eval. Search-level read-out on the 96 finished instances (descriptive,
+  1 seed, n.s. not tested): ARG-obs solved 0.656 vs M5b wm_diverse 0.562 on the same states (n01 / n10 = 13 / 4),
+  hits / instance 2.91 vs 2.83; excludes the 24 / 256 episode_020 instances ARG cannot serve (no out-of-group node).
+  Resume: `bash scripts/arg/g3_chain.sh` (skips DONE shards; partial shards are regenerated).
