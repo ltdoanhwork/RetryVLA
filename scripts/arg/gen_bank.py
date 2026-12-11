@@ -89,6 +89,13 @@ def main() -> None:
             g_f = sc.head.predict(z0, q0).cpu().numpy()[0, :16]
             seed = zlib.crc32(iid.encode()) % (2**31)
             P = propose(bank, comp, task, g_f, g_f[7:10], gain, seed=seed, exclude=group(iid))
+            if len(P["actions"]) == 0:
+                writer.add_instance(iid, {"task": task, "arm": "arg_obs"})
+                stats.write(json.dumps({"instance_id": iid, "hits": 0, "solved": False, "n_written": 0,
+                                        "skipped": "no bank node of this task outside its own failure group"}) + "\n")
+                stats.flush()
+                log.warning("[%d/%d] %s: SKIPPED (no out-of-group node for this task)", n + 1, len(ids), iid[-40:])
+                continue
             c_wm, g_obs, zf = sc.imagine(z0, q0, task, P["actions"])
             s_obs = comp(task, sigma(g_obs), exclude=group(iid))
             J = s_obs - roughness(P["actions"])

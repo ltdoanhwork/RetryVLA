@@ -221,6 +221,9 @@ def propose(bank: Bank, comp: Competence, task: str, g_f: np.ndarray, eef: np.nd
     m = np.nonzero((bank.task == task) & (bank.grp != (exclude if exclude is not None else "")))[0]
     sf = sigma(g_f)[None] / bank.scale
     comp_ = comp
+    if len(m) == 0:  # no real node of this task outside the instance's own failure group -> ARG has nothing
+        return {"actions": np.zeros((0, 50, 7), np.float32), "kind": np.array([], str),
+                "prior": np.zeros(0, np.float32), "anchor_c": np.zeros(0, np.float32)}
 
     def comp(t, s):  # noqa: E306 (leave-group-out competence inside this proposal)
         return comp_(t, s, exclude=exclude)

@@ -1638,3 +1638,8 @@ Pre-registration (2026-11-26 17:55 UTC, written BEFORE any control result; recip
     bootstrap. "Worth 3 seeds" if RSR >= 0.40 with nominal within 2 pt of pi1-nominal (0.796); "ARG data
     clearly worse" if RSR <= 0.35. Search-side stats (solved / hits vs M5b wm_diverse on the same 256) are reported
     from stats.jsonl.
+- 2026-12-11 03:15 UTC ARG G3 incident: shards 0-4 crashed 3x each at their 16th instance (chain ABORT at
+  2026-12-10 10:27 UTC, 3 / 8 shards = 190 episodes written). Cause: every bank node of the task of failure group
+  `...episode_020` belongs to that group, so leave-group-out leaves 0 nodes (argmin of an empty set in propose).
+  Fix (before any SFT / eval number): such instances are SKIPPED and counted as unsolved for ARG (logged in
+  stats.jsonl); no cross-task fallback. Shards 0-4 are regenerated from scratch (writer is per shard).
